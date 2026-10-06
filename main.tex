@@ -13,12 +13,13 @@
 
 \onehalfspacing
 
-% Open points to settle before handing in. Remove every \todo before submission.
+% Two kinds of markers. Remove every one of them before handing in.
+% \todo : something to check, look up or decide.
+% \own  : a place where the text should be written in my own words (prompt inside).
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\own}[1]{\textcolor{blue}{[OWN WORDS: #1]}}
 
 \newtheorem{proposition}{Proposition}
-\newtheorem{lemma}{Lemma}
-\newcommand{\R}{\mathbb{R}}
 \newcommand{\pred}[1]{#1_{t|t-1}}
 \newcommand{\upd}[1]{#1_{t|t}}
 
@@ -29,15 +30,15 @@
   {\large Erasmus School of Economics\par}
   {\large MSc Econometrics and Management Science: Quantitative Finance\par}
   \vspace{3cm}
-  {\LARGE\bfseries Two-Component Implicit Score-Driven Filters with Asymmetric Learning Rates\par}
+  {\LARGE\bfseries A Two-Component Implicit Score-Driven Filter for Trend and Cycle\par}
   \vspace{0.5cm}
-  {\Large Slow and Fast Dynamics in Output, Unemployment and Equity Volatility\par}
+  {\Large An Implicit, Robust Beveridge-Nelson Decomposition of Unemployment and Output\par}
   \vspace{1.5cm}
   {\large Thesis proposal\par}
   \vspace{3cm}
   {\large Chase Weng (662618)\par}
   \vspace{0.5cm}
-  Supervisor: \todo{name}\par
+  Supervisor: prof.\ dr.\ Dick van Dijk \todo{check title and spelling}\par
   Topic: ID27, two-component implicit score-driven filters\par
   \vfill
   {\large \today\par}
@@ -49,48 +50,67 @@
 %=====================================================================
 \section{Introduction}\label{sec:intro}
 %=====================================================================
+% Target: 1 to 1.5 pages. Four paragraphs: problem, what exists, what I add, why it matters.
 
-Many economic series are driven by a parameter that moves over time: the trend of output, the natural rate of unemployment, the variance of stock returns. Score-driven filters \citep{CrealKoopmanLucas2013,Harvey2013} track such a parameter by updating it each period in the direction of the score of the newest observation, that is, the derivative of its log-likelihood with respect to the parameter. The update rule therefore follows from the assumed distribution rather than from an ad hoc choice, and the static parameters of the filter can be estimated by maximum likelihood.
+\paragraph{Problem.}
+\own{Two or three sentences. Policy makers need the trend and the cycle of unemployment and output now, not in hindsight. Real-time estimates are unreliable and react badly to large shocks such as April 2020.}
+\todo{Source for the unreliability of real-time gap estimates: the Orphanides and van Norden working paper in papers/. Add to references.bib and quote the page.}
 
-The standard score-driven filter is \emph{explicit} (ESD): the score is evaluated at the previous forecast and a single step is taken in its direction. This step can overshoot when the learning rate is large, or when the score grows without bound in the parameter, as it does in log-variance models. \citet{LangeVanOsVanDijk2026} propose the \emph{implicit} score-driven (ISD) filter. The updated parameter maximises the log-likelihood of the new observation minus a quadratic penalty on its distance from the forecast, so that the score is evaluated at the updated value instead of the forecast. The implicit update cannot overshoot, respects the domain of the parameter, comes with stability guarantees \citep{DonkerVanHeel2025}, and has closed forms for the models used in this thesis.
+\paragraph{What exists.}
+Score-driven filters \citep{CrealKoopmanLucas2013,Harvey2013} update a time-varying parameter in the direction of the score of the newest observation. The standard filter is \emph{explicit}: the score is evaluated at the forecast. \citet{LangeVanOsVanDijk2026} propose the \emph{implicit} score-driven (ISD) filter, in which the updated parameter maximises the log-likelihood of the new observation minus a quadratic penalty on its distance from the forecast. Their filter tracks one component. \citet{BlasquesVanBrummelenGorgiKoopman2024} write the Beveridge-Nelson trend-cycle decomposition as an explicit score-driven filter with two components and make it robust to outliers with a Student-$t$ density.
 
-Existing ISD filters track a single component. Many series, however, contain two: a slow level and short-lived departures from it. Output has a trend and a cycle, unemployment has a natural rate and recession spikes, and volatility has a long-run level and bursts. A one-component filter has a single learning rate and must trade off the speed at which it reacts against the stability of its path. Explicit two-component score-driven models exist \citep{EngleLee1999,HarveyLange2018,BlasquesVanBrummelenGorgiKoopman2024}, but to my knowledge there is no implicit one.
+\paragraph{Gap and contribution.}
+The implicit filter with two components has not been studied. \todo{Before claiming this: search Scholar and SSRN for implicit or proximal score-driven trend-cycle filters, and record the search.}
+This thesis builds that filter, shows how it relates to the Beveridge-Nelson decomposition, and studies in depth what the second component adds and what it takes to make it work.
+\own{Three bullet points with my contributions, in my own words. Candidates: (1) the two-component implicit filter and its relation to Beveridge-Nelson; (2) what pins down the split between trend and cycle, and what to do when the data do not; (3) a two-by-two comparison (explicit or implicit, one or two components) in simulation and on unemployment and GDP in real time.}
 
-This thesis makes two contributions.
-
-\paragraph{Two components.} I develop the two-component ISD filter (2c-ISD), in which the time-varying parameter is a constant plus a slow component plus a fast component, each with its own learning rate and persistence. The key property is that two components are no harder to compute than one: the likelihood depends on the components only through their sum, so the update of the sum is the one-component ISD update with the two learning rates added together, and the existing closed forms apply unchanged (Section~\ref{sec:theory}).
-
-\paragraph{Asymmetric learning rates.} Each component reacts at a different speed to positive and negative surprises. Because the sign of the surprise is known before the update is computed, the closed forms are again unchanged. This gives a testable form to the \emph{initial reaction}, as opposed to the decay, in three asymmetries documented in the literature: negative output shocks are less persistent than positive ones \citep{BeaudryKoop1993}; unemployment rises faster in recessions than it falls afterwards \citep{Neftci1984,Sichel1993}, the labour-market counterpart of the plucking model \citep{Friedman1993}; and a negative return raises volatility more than a positive return of the same size, the asymmetry usually called the leverage effect \citep{Nelson1991,GlostenJagannathanRunkle1993}.
-
-\paragraph{Relevance.} Scientifically, the thesis extends a recent filtering method along the two directions that matter most in applied work, multiple time scales and asymmetric responses, and shows that both extensions preserve the computational and stability properties that motivate implicit filtering. Practically, trend and cycle estimates of output and the natural rate of unemployment are inputs to monetary and fiscal policy, and volatility forecasts are inputs to risk management and derivative pricing. In each case a filter that separates persistent from transitory movements in real time, and reacts differently to good and bad news, is directly useful.
+\paragraph{Relevance.}
+\own{Scientific: the implicit filter is extended from one to two components, the case needed for any trend-cycle use. Practical: a real-time, outlier-robust estimate of the natural rate of unemployment and of the output gap.}
 
 %=====================================================================
 \section{Research questions}\label{sec:rq}
 %=====================================================================
+% One main question, four sub-questions. For each sub-question one line on why it matters.
 
-\paragraph{Main question.} \emph{Does a two-component implicit score-driven filter with asymmetric learning rates forecast better out of sample than one-component and explicit alternatives, and do its components line up with recession dates and official natural-rate estimates?}
+\paragraph{Main question.}
+\emph{What does a second component add to an implicit score-driven filter, and does the resulting implicit, robust Beveridge-Nelson filter give more reliable real-time estimates of the trend and cycle of unemployment and output than one-component and explicit alternatives?}
+\own{Rewrite until it sounds like my question. Keep it to one sentence if possible.}
 
 \begin{enumerate}
-  \item \textbf{Method.} Under what bound on the combined learning rate is the two-component Student-$t$ update unique, and is the filter stable when the learning rates switch with the sign of the surprise? For a random-walk slow component, are initial conditions forgotten under the postulated model?
-  \item \textbf{Forecasting.} In a two-by-two design, explicit versus implicit updating crossed with one versus two components, which ingredient drives out-of-sample gains, and how does 2c-ISD compare with the standard benchmarks of each application?
-  \item \textbf{Components and asymmetry.} Do the learning rates differ between positive and negative surprises, and in which component? In particular, is the fast component more responsive in downturns (a negative GDP surprise, a positive unemployment surprise, a negative return)? Do the extracted components match NBER (National Bureau of Economic Research) recession dates, the CBO (Congressional Budget Office) natural rate of unemployment, and the VIX and future realized variance?
+  \item \textbf{The filter and its meaning.} What is the two-component implicit update under a Student-$t$ density, and in what sense is its slow component a Beveridge-Nelson trend?
+  \own{Why it matters.}
+  \item \textbf{The split.} What determines how a surprise is divided between trend and cycle? Which features of the split can be estimated from the data, and which have to be imposed?
+  \own{Why it matters. This question does not exist with one component.}
+  \item \textbf{Two versus one, implicit versus explicit.} In a two-by-two design, which ingredient changes the estimates and forecasts, when (size of the surprise, size of the learning rate), and by how much?
+  \own{Why it matters.}
+  \item \textbf{Stability.} Do the stability results of the one-component implicit filter carry over to two components, one of which is a random walk, when the density has fat tails?
+  \own{Why it matters. The supervisor asked for at least a discussion of this.}
 \end{enumerate}
 
 %=====================================================================
 \section{Literature}\label{sec:lit}
 %=====================================================================
+% Target: about two pages. One paragraph per block. Every sentence from a PDF in papers/.
+% Material: thesis-brain/research/penalty-shape/lit-review-v2.md and 11-how-the-split-is-chosen.md
+% (both agent-checked only; check by hand before copying anything).
 
-\todo{Expand each paragraph to a short review; target about two pages.}
+\paragraph{Score-driven filtering.} \citet{CrealKoopmanLucas2013} and \citet{Harvey2013} introduce the explicit score-driven framework. \citet{HarveyLuati2014} study the Student-$t$ location model, in which the score downweights large prediction errors.
+\todo{Expand.}
 
-\paragraph{Score-driven filtering.} \citet{CrealKoopmanLucas2013} and \citet{Harvey2013} introduce the explicit score-driven (GAS or DCS) framework. \citet{HarveyLuati2014} study the Student-$t$ location model, in which the score downweights large prediction errors and the filter is robust to outliers; it is the explicit one-component cell of the location design in this thesis.
+\paragraph{Implicit score-driven filtering.} \citet{LangeVanOsVanDijk2026} introduce the ISD filter and show that for a Gaussian location model the implicit and explicit updates coincide up to a rescaling of the learning rate. \citet{DonkerVanHeel2025} derive stability and error bounds for gradient-based filters under misspecification.
+\todo{Expand: which closed forms, which stability conditions, what is said about unit roots.}
 
-\paragraph{Implicit score-driven filtering.} \citet{LangeVanOsVanDijk2026} introduce the ISD filter, derive closed forms for the Gaussian log-variance model (through the Lambert-$W$ function) and the Student-$t$ location model (through a cubic equation), and show that for a Gaussian location model the implicit and explicit updates coincide up to a rescaling of the learning rate. \citet{DonkerVanHeel2025} derive stability and error bounds for gradient-based filters under misspecification, for penalties that do not depend on the data. This thesis relaxes that last restriction.
+\paragraph{Trend-cycle decompositions.}
+\todo{Beveridge and Nelson (1981); Hodrick and Prescott (1997); unobserved-components models; \citet{MorleyNelsonZivot2003} on why they differ; \citet{KamberMorleyWong2018,KamberMorleyWong2025} on the Beveridge-Nelson filter and large shocks; \citet{Hamilton2018}. Add missing entries to references.bib.}
 
-\paragraph{Component models.} Two-component volatility models go back to the component GARCH model of \citet{EngleLee1999}. \citet{HarveyLange2018} develop a two-component Beta-$t$-EGARCH model with leverage, which is the explicit two-component cell of the volatility design. For output, \citet{MorleyNelsonZivot2003} reconcile the Beveridge-Nelson and unobserved-components decompositions of GDP, \citet{KamberMorleyWong2018} propose the Beveridge-Nelson filter and \citet{KamberMorleyWong2025} study its behaviour under large shocks, \citet{Hamilton2018} proposes a regression alternative to the Hodrick-Prescott filter, and \citet{BlasquesVanBrummelenGorgiKoopman2024} give a score-driven Beveridge-Nelson decomposition.
+\paragraph{Score-driven trend-cycle decomposition.} \citet{BlasquesVanBrummelenGorgiKoopman2024}.
+\todo{Describe their filter, the Student-$t$ version, and what they say about invertibility with a unit root.}
 
-\paragraph{Asymmetry.} \citet{Neftci1984}, \citet{BeaudryKoop1993} and \citet{Sichel1993} document asymmetries in business cycle dynamics; \citet{Friedman1993} revisits the plucking model. In volatility, \citet{Nelson1991} and \citet{GlostenJagannathanRunkle1993} model the leverage effect by adding a separate response to negative returns. The sign-dependent learning rate in this thesis instead scales the whole correction, so the two mechanisms can be told apart in the data.
+\paragraph{How the split between components is fixed.}
+\todo{Short paragraph: in the papers read so far the split is not determined by fit alone; each method adds a restriction (zero correlation, an imposed ratio, a persistence ordering). Sources and pages in 11-how-the-split-is-chosen.md. Check by hand.}
 
-\paragraph{Forecast evaluation.} Predictive accuracy is compared with the tests of \citet{GiacominiWhite2006} and, for nested models, \citet{ClarkWest2007}. Volatility forecasts are judged with the QLIKE loss, which is robust to noise in the volatility proxy \citep{Patton2011}.
+\paragraph{Real-time reliability and evaluation.}
+\todo{Orphanides and van Norden; \citet{GiacominiWhite2006}; \citet{ClarkWest2007}.}
 
 %=====================================================================
 \section{Theory}\label{sec:theory}
@@ -98,62 +118,65 @@ This thesis makes two contributions.
 
 \subsection{The one-component ISD filter}
 
-Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t$ is the time-varying parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. Given a forecast $\pred{\theta}$ and a penalty $P_t>0$, the ISD update is
+Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t$ is the time-varying parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. Given a forecast $\pred{\theta}$ and a penalty $P>0$, the ISD update is
 \begin{equation}\label{eq:isd}
-  \upd{\theta}=\arg\max_{\theta}\Big\{\log p(y_t\mid\theta,\psi)-\tfrac12P_t(\theta-\pred{\theta})^2\Big\},
+  \upd{\theta}=\arg\max_{\theta}\Big\{\log p(y_t\mid\theta,\psi)-\tfrac12P(\theta-\pred{\theta})^2\Big\},
 \end{equation}
 with first-order condition
 \begin{equation}\label{eq:isd-foc}
-  \upd{\theta}=\pred{\theta}+H_t\,\nabla(y_t\mid\upd{\theta}),\qquad H_t:=P_t^{-1}.
+  \upd{\theta}=\pred{\theta}+H\,\nabla(y_t\mid\upd{\theta}),\qquad H:=P^{-1}.
 \end{equation}
-The inverse penalty $H_t$ is the learning rate. The explicit update evaluates the score at $\pred{\theta}$ instead of $\upd{\theta}$. Both are followed by a prediction step, here a first-order recursion whose coefficient is the persistence; a persistence of one gives a random walk.
+The inverse penalty $H$ is the learning rate. The explicit update evaluates the score at $\pred{\theta}$ instead of $\upd{\theta}$.
 
 \subsection{Two components}
 
-Write the parameter as a constant plus a slow and a fast component, $\theta_t=\omega+\theta_{1,t}+\theta_{2,t}$, with penalties $P_{1,t},P_{2,t}$ and learning rates $H_{i,t}=P_{i,t}^{-1}$. The 2c-ISD update is
+Write the parameter as a trend plus a cycle, $\theta_t=\tau_t+c_t$, with learning rates $H_1$ and $H_2$. The two-component update is
 \begin{equation}\label{eq:2c-isd}
-  (\theta_{1,t|t},\theta_{2,t|t})=\arg\max_{\theta_1,\theta_2}\Big\{\log p(y_t\mid\omega+\theta_1+\theta_2,\psi)-\tfrac12P_{1,t}(\theta_1-\theta_{1,t|t-1})^2-\tfrac12P_{2,t}(\theta_2-\theta_{2,t|t-1})^2\Big\}.
+  (\upd{\tau},\upd{c})=\arg\max_{\tau,c}\Big\{\log p(y_t\mid\tau+c,\psi)-\frac{(\tau-\pred{\tau})^2}{2H_1}-\frac{(c-\pred{c})^2}{2H_2}\Big\},
+\end{equation}
+followed by the prediction step
+\begin{equation}\label{eq:pred}
+  \tau_{t+1|t}=\delta+\upd{\tau},\qquad c_{t+1|t}=\phi\,\upd{c},\qquad 0\le\phi<1.
 \end{equation}
 
-\begin{proposition}[Two components are no harder than one]\label{prop:collapse}
-Let $\upd{\theta}=\omega+\theta_{1,t|t}+\theta_{2,t|t}$. If the objective in \eqref{eq:2c-isd} is strictly concave and its maximiser is interior, then
+\begin{proposition}[The total is a one-component update]\label{prop:collapse}
+Let $\upd{\theta}=\upd{\tau}+\upd{c}$. If the objective in \eqref{eq:2c-isd} has an interior maximiser, then
 \begin{align}
-  \theta_{i,t|t}&=\theta_{i,t|t-1}+H_{i,t}\,\nabla(y_t\mid\upd{\theta}),\qquad i=1,2,\label{eq:comp}\\
-  \upd{\theta}&=\pred{\theta}+(H_{1,t}+H_{2,t})\,\nabla(y_t\mid\upd{\theta}).\label{eq:total}
+  \upd{\tau}&=\pred{\tau}+H_1\,\nabla(y_t\mid\upd{\theta}),\qquad \upd{c}=\pred{c}+H_2\,\nabla(y_t\mid\upd{\theta}),\label{eq:comp}\\
+  \upd{\theta}&=\pred{\theta}+(H_1+H_2)\,\nabla(y_t\mid\upd{\theta}).\label{eq:total}
 \end{align}
-Equation \eqref{eq:total} is the one-component condition \eqref{eq:isd-foc} with learning rate $H_{1,t}+H_{2,t}$, so the total is found with the one-component solver, and each component then moves by the fraction $H_{i,t}/(H_{1,t}+H_{2,t})$ of the total movement.
 \end{proposition}
+\todo{Derive by hand and write the proof in my own words.}
 
-\noindent\emph{Proof sketch.} By the chain rule the derivative of the log-likelihood with respect to either component equals the score at the sum. The two first-order conditions give \eqref{eq:comp}; adding them gives \eqref{eq:total}. \qed
+\noindent Each component moves by the fixed fraction $H_i/(H_1+H_2)$ of the total. The update step does not tell trend and cycle apart; only the prediction step \eqref{eq:pred} does.
 
-\medskip
-Under symmetric learning rates the split between the components does not depend on the observation. The components are therefore told apart only by their persistences in the prediction step, which is also why the two learning rates are not separately identified when the persistences are equal. The same property holds for the explicit two-component models of \citet{HarveyLange2018}.
+\subsection{Relation to the Beveridge-Nelson decomposition}
+% Two things to show. Both by hand.
 
-\subsection{Asymmetric learning rates}
+\todo{(a) Definition level. The Beveridge-Nelson trend is the long-run forecast net of drift (\citealp{MorleyNelsonZivot2003}, quote the page). From \eqref{eq:pred} the $h$-step forecast is $\upd{\tau}+h\delta+\phi^h\upd{c}$ plus expected future updates. Show when the expected future trend update is zero (symmetric density), so that the trend equals the long-run forecast.}
 
-Let $d_t\in\{+,-\}$ be a regime indicator known before the update is computed, and let each component have penalties $P_i^{+}$ and $P_i^{-}$. For the volatility model $d_t$ is the sign of the return; because the Gaussian and Student-$t$ log-variance scores depend on the return only through its square, the sign is genuinely additional information. For the location models $d_t$ is the sign of the prediction error $y_t-\pred{\theta}$. This choice is consistent: for a concave log-likelihood the update never reverses the sign of the prediction error, and for the Student-$t$ location model \citet{LangeVanOsVanDijk2026} show that the updated value lies between the forecast and the observation, which gives the same conclusion. Given $d_t$, Proposition~\ref{prop:collapse} applies with $H_t=H_1^{(d_t)}+H_2^{(d_t)}$, so the closed forms are unchanged. The split between the components now depends on the sign of the surprise, which is what allows the asymmetry to differ between the slow and the fast component.
+\todo{(b) Gaussian case. Write the Gaussian two-component filter in prediction form and match it term by term to the filter of \citet{BlasquesVanBrummelenGorgiKoopman2024} (their $\kappa$, $\beta$, $\alpha$). State the mapping and cite their result for the equivalence with the classical decomposition.}
 
-\subsection{Closed forms}
+\todo{(c) One sentence on what changes under Student-$t$: (a) still holds, (b) does not, by design.}
 
-\paragraph{Student-$t$ location.} For $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$ and $\upd{\theta}=\pred{\theta}+w_te_t$. With the scaling of the log-likelihood used by \citet{LangeVanOsVanDijk2026}, the weight $w_t$ solves the cubic
+\subsection{What determines the split}
+
+\own{Half a page. The filter depends on the data only through the gains and $\phi$. State what the reduced form is in the Gaussian case and what that implies for which parameters can be estimated. State the plan: characterise what is identified, then compare ways to fix the rest (free estimation, an imposed trend share as in \citet{KamberMorleyWong2018}).}
+\todo{Derive the reduced form by hand before writing this.}
+
+\subsection{Student-$t$ closed form}
+
+For $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$ and $\upd{\theta}=\pred{\theta}+w_te_t$. With the scaling of \citet{LangeVanOsVanDijk2026}, the weight $w_t$ solves the cubic
 \begin{equation}\label{eq:cubic}
-  \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-H_t(1-w_t)=0,
+  \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-H(1-w_t)=0,
 \end{equation}
-whose relevant root lies in $(0,1)$ and is unique when $H_t<8$. In the two-component model this becomes $H_1^{(d)}+H_2^{(d)}<8$ in each regime $d$: a restriction on the sum of the learning rates, not on each separately.
+with $H=H_1+H_2$ in the two-component filter.
+\todo{Check the cubic, the scaling and the uniqueness bound against the paper, with page number.}
 
-\paragraph{Gaussian log-variance.} For $y_t\mid\theta_t\sim N(0,e^{\theta_t})$ the update has the closed form
-\begin{equation}\label{eq:lambert}
-  \upd{\theta}=\pred{\theta}-\frac{H_t}{2}+W\!\Big(\frac{H_t}{2}\,y_t^2\exp\big(-\pred{\theta}+\tfrac{H_t}{2}\big)\Big),
-\end{equation}
-with $W$ the principal branch of the Lambert-$W$ function. The Student-$t$ log-variance update has no closed form and is solved by Newton steps.
+\subsection{Stability}
 
-\subsection{Theoretical results to be established}
-
-\begin{enumerate}
-  \item \textbf{Uniqueness.} A bound on the combined learning rate under which the two-component Student-$t$ update is unique in every regime, building on the one-component bound above.
-  \item \textbf{Stability with switching penalties.} Whether two filters started from different initial values converge to the same path. \citet{DonkerVanHeel2025} prove results of this type for a penalty that does not depend on the data; the thesis extends them to penalties that switch with the sign of the surprise.
-  \item \textbf{Random-walk slow component.} For a slow component with persistence one, no such guarantee can hold for every data sequence. The aim is to show that initial conditions are forgotten under the postulated data-generating process, and to confirm this by simulation.
-\end{enumerate}
+\own{One paragraph: what the one-component theory covers, and why our case (fat tails, random-walk trend) falls outside it. What I will do: numerical evidence (do two filters started from different values converge?), and a proof only if a simple route appears.}
+\todo{Quote the relevant condition in \citet{LangeVanOsVanDijk2026} and the remark on unit roots and fat tails in \citet{BlasquesVanBrummelenGorgiKoopman2024}, with pages.}
 
 %=====================================================================
 \section{Methodology}\label{sec:method}
@@ -161,40 +184,42 @@ with $W$ the principal branch of the Lambert-$W$ function. The Student-$t$ log-v
 
 \subsection{Model specifications}
 
-\paragraph{Location models (GDP and unemployment).} The observation is the log level of U.S.\ real GDP or the U.S.\ unemployment rate, with a Student-$t$ density. The slow component is a random walk, with an estimated drift $\delta$ for GDP, $\theta_{1,t+1|t}=\delta+\theta_{1,t|t}$, because a trend that reverts to a fixed number is not a trend. The fast component is stationary, $\theta_{2,t+1|t}=\Phi_2\theta_{2,t|t}$ with $|\Phi_2|<1$. The constant $\omega$ is absorbed into the initial value of the slow component. For GDP the scale of the density is allowed to fall in 1984, when output volatility dropped. The Student-$t$ density is essential here: for a Gaussian location model the implicit and explicit updates coincide up to a rescaling of the learning rate \citep{LangeVanOsVanDijk2026}, so the comparison would be empty. Under the Student-$t$ density the two updates differ in how much weight a large surprise receives.
+The observation is the U.S.\ unemployment rate (monthly) or the log of U.S.\ real GDP (quarterly), with a Student-$t$ density. The trend is a random walk, with drift $\delta$ for GDP. The cycle is stationary. The Student-$t$ density is essential: for a Gaussian location model the implicit and explicit updates coincide up to a rescaling of the learning rate \citep{LangeVanOsVanDijk2026}.
 
-\paragraph{Volatility model (S\&P 500).} The observation is the demeaned daily log return and the time-varying parameter is the log-variance, with Gaussian and Student-$t$ densities. Both components are stationary, and the component with the higher persistence is labelled slow.
+\subsection{Design: two by two}
 
-\subsection{Estimation and testing}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & One component & Two components \\
+\midrule
+Explicit & \citet{HarveyLuati2014} & \citet{BlasquesVanBrummelenGorgiKoopman2024} \\
+Implicit & \citet{LangeVanOsVanDijk2026} & this thesis \\
+\bottomrule
+\end{tabular}
+\caption{The four filters. All use the same Student-$t$ density and the same data.}
+\end{table}
 
-All static parameters (persistences, learning rates, drift, shape and scale parameters) are estimated by maximising the prediction-error log-likelihood. Symmetric learning rates are a special case of asymmetric ones, so asymmetry is tested with a likelihood-ratio test. The one-component model is nested in the two-component model at a zero fast learning rate, but under that null the persistence of the fast component is not identified \citep{Davies1987} and the null lies on the boundary of the parameter space \citep{Andrews2001}. The likelihood-ratio statistic is then non-standard, so the one- versus two-component comparison uses information criteria and out-of-sample accuracy.
+\noindent Other benchmarks, two or three only: the Beveridge-Nelson filter of \citet{KamberMorleyWong2018}, the one-sided Hodrick-Prescott filter, and a random walk for forecasts. \todo{Agree the list with the supervisor.}
 
-In the location models the regime indicator depends on the static parameters through the forecast, so the likelihood is only piecewise smooth in those parameters. Standard errors are therefore also computed by bootstrap as a check. \todo{confirm with supervisor how much asymptotic theory is expected here.}
+\subsection{Estimation}
 
-A Monte Carlo study precedes the empirical work and checks that both components and the asymmetric learning rates are recoverable at the sample sizes of the three applications, in particular the roughly 300 quarterly GDP observations.
+Static parameters are estimated by maximising the prediction-error log-likelihood.
+\todo{Say how the split is fixed when the free fit is degenerate; depends on Section~\ref{sec:theory}.}
 
-\subsection{Design and benchmarks}
+\subsection{Simulation study}
 
-Each application is organised as a two-by-two design: explicit or implicit updating, crossed with one or two components. GDP and volatility use all four cells and their asymmetric versions, eight filters in total; unemployment uses the four cells and the asymmetric 2c-ISD filter. The explicit Student-$t$ cells are established models: \citet{HarveyLuati2014} for location, and one- and two-component Beta-$t$-EGARCH \citep{Harvey2013,HarveyLange2018} for volatility.
+\own{What I simulate and why. Candidates: (1) data from a known trend-cycle model, to see what each of the four filters recovers; (2) the same with outliers, and with large permanent shocks; (3) stability: filters started from different values. The simulation has a known truth, so its conclusions do not rest on a handful of historical episodes.}
 
-The remaining benchmarks are the standard ones of each literature:
-\begin{itemize}
-  \item \textbf{GDP:} a random walk with drift and an autoregression for forecasting; the Beveridge-Nelson filter \citep{KamberMorleyWong2018}, the one-sided Hodrick-Prescott filter and the \citet{Hamilton2018} filter for the cycle.
-  \item \textbf{Unemployment:} a random walk, an autoregression, and the CBO natural rate.
-  \item \textbf{Volatility:} GARCH, GJR-GARCH and component GARCH with Student-$t$ innovations.
-\end{itemize}
+\subsection{Evaluation on data}
 
-\subsection{Evaluation}
+\own{How I judge ``more reliable''. Candidates: size of later revisions of the real-time estimates; out-of-sample forecast accuracy with the \citet{GiacominiWhite2006} test; behaviour through 2008 and 2020; comparison of the trend with the CBO natural rate and of the cycle with NBER recession dates.}
+\todo{Guard against overfitting to two episodes: fix all choices on data up to 2019, and consider a small panel of countries for unemployment.}
 
-Forecasts are produced with a rolling estimation window, the same for all models within an application.
-\begin{itemize}
-  \item \textbf{GDP:} root mean squared error of cumulative growth one, two and four quarters ahead.
-  \item \textbf{Unemployment:} root mean squared error three, six and twelve months ahead.
-  \item \textbf{Volatility:} QLIKE loss \citep{Patton2011} one day and 22 trading days ahead, against realized variance.
-\end{itemize}
-Differences in accuracy are tested with the \citet{GiacominiWhite2006} test, and with the \citet{ClarkWest2007} test where one model nests another. Extracted components are compared with NBER recession dates, the CBO output gap and natural rate, and the VIX, and extracted cycles are also judged on the size of their later revisions. The pandemic quarters stay in every model; ending the sample in 2019 is a robustness check.
+\subsection{Preliminary evidence}
 
-\paragraph{Time permitting.} The model confidence set; treating the pandemic observations as missing; the HAR-RV model of \citet{Corsi2009} as a volatility benchmark; unobserved-components models; and the filter of \citet{BlasquesVanBrummelenGorgiKoopman2024}.
+\todo{Only after I have reproduced it myself. Overnight 5 to 6 October (agent-run, independently re-implemented, not yet hand-checked; see thesis-brain/research/proposal-groundwork/20-collapse-diagnosis.md and audit-20.md): (1) fitted freely, the two-component implicit filter with separate penalties collapses to a random walk on both unemployment and GDP; (2) reason, proved for the Gaussian case: with separate penalties the filter's forecast never moves beyond the last observation in the direction of a surprise, so every autocorrelation of changes is negative, while unemployment and GDP changes are positively autocorrelated; (3) with a full (non-diagonal) penalty matrix, which the ISD paper allows, the fit gains 23 to 58 log-likelihood points over the random walk and gives a Beveridge-Nelson-type split (trend about 1.9 times as variable as the series, trend and cycle changes correlated about $-0.93$ on unemployment). If this holds up by hand, it changes Sections~\ref{sec:theory} (what determines the split) and the first risk in Section~\ref{sec:planning}: the problem is not that the split is unidentified but that the diagonal penalty cannot reach the split the data ask for.}
 
 \subsection{Software}
 
@@ -204,21 +229,30 @@ All code is written in Python and submitted with the thesis, together with the s
 \section{Data}\label{sec:data}
 %=====================================================================
 
-All data are public and free, and are downloaded by script; no data are collected by hand.
-
+All data are public and free, and are downloaded by script.
 \begin{itemize}
-  \item \textbf{U.S.\ real GDP:} FRED series GDPC1, quarterly, 1947Q1 to the present (about 318 observations), in logs. NBER recession dates (USRECQ) and CBO potential output (GDPPOT) serve as ex post reference series.
-  \item \textbf{U.S.\ unemployment rate:} FRED series UNRATE, monthly, 1948M1 to the present (about 943 observations). Recession months come from USREC, and the quarterly CBO natural rate (NROU) is the reference series, against which the slow component is compared after averaging to quarters.
-  \item \textbf{S\&P 500:} daily closes of the SPY fund from Yahoo Finance from 29 January 1993 (about 8,450 demeaned log returns). The volatility proxy is the realized variance of SPY from 1996 published by the Risk Lab of Dacheng Xiu \citep{DaXiu2021}, converted from annualised volatility to daily variance and augmented with the squared overnight return, since the realized measure covers trading hours only. Squared daily returns serve as an alternative proxy, and the VIX (FRED series VIXCLS) is an additional comparison at the 22-day horizon.
+  \item \textbf{U.S.\ unemployment rate:} FRED series UNRATE, monthly, from 1948. Reference series: CBO natural rate (NROU), NBER recession months (USREC).
+  \item \textbf{U.S.\ real GDP:} FRED series GDPC1, quarterly, from 1947, in logs. Reference series: CBO potential output (GDPPOT), NBER recession quarters (USRECQ).
+  \item \textbf{Real-time vintages:} ALFRED. \todo{Check which vintages exist for both series and how large the revisions to the unemployment rate are.}
+  \item \textbf{Optional:} monthly unemployment rates of other OECD countries. \todo{Check availability and length.}
 \end{itemize}
 
-\todo{ask supervisor whether a real-time GDP exercise with Philadelphia Fed vintages is expected, or whether a pseudo-real-time exercise on the latest vintage suffices.}
+%=====================================================================
+\section{Scope}\label{sec:scope}
+%=====================================================================
+% Shows the choice for depth. Keep it short.
+
+\paragraph{Left out on purpose.}
+\own{One line each, with the reason: volatility and other applications (depth over breadth); a Hodrick-Prescott version (a different state structure, a separate derivation); full asymptotic theory.}
+
+\paragraph{Possible extensions, if the core is done early.}
+\own{At most two, each one line. Candidates: learning rates that differ for positive and negative surprises (note: this may break the long-run-forecast reading of the trend); other ways to treat very large surprises.}
 
 %=====================================================================
 \section{Planning}\label{sec:planning}
 %=====================================================================
 
-The thesis runs from 1 October 2026 to the final deadline of 1 April 2027. \todo{agree meeting frequency and the proposal deadline with the supervisor, then update this table.}
+The thesis started on 1 October 2026. The target hand-in is the end of February 2027; the final deadline is 1 May 2027. \todo{Agree meeting dates with the supervisor and add them.}
 
 \begin{table}[h]
 \centering
@@ -227,22 +261,28 @@ The thesis runs from 1 October 2026 to the final deadline of 1 April 2027. \todo
 \toprule
 Period & Work \\
 \midrule
-1 Oct -- 31 Oct & Thesis proposal. Literature review. Data download scripts. Replicate the one-component ISD and ESD filters of \citet{LangeVanOsVanDijk2026} as a code check. \\
-1 Nov -- 30 Nov & Two-component and asymmetric filters, in all cells of the design. Monte Carlo study of parameter recovery. Uniqueness result. \\
-1 Dec -- 22 Dec & GDP application: estimation, benchmarks, rolling forecasts, component comparison. \\
-23 Dec -- 3 Jan & Buffer. \\
-4 Jan -- 7 Feb & Unemployment and volatility applications. \\
-8 Feb -- 21 Feb & Stability results; robustness checks. \\
-22 Feb -- 14 Mar & Write the full draft; send to the supervisor by 14 March. \\
-15 Mar -- 1 Apr & Revise after feedback; clean and document the code; submit. \\
+1 Oct to 12 Oct & Proposal. Hand derivations: two-component update, relation to Beveridge-Nelson. \\
+13 Oct to mid Nov & (Abroad, online meetings.) Code: the four filters, estimation, data scripts. Replicate the one-component filters of \citet{LangeVanOsVanDijk2026} as a check. \\
+mid Nov to mid Dec & The split: what is identified, how to fix the rest. Simulation study. \\
+mid Dec to mid Jan & Unemployment and GDP: estimation, benchmarks, real-time evaluation. \\
+mid Jan to end Jan & Stability evidence. Robustness checks. \\
+Feb & Full draft to the supervisor; revise; clean and document the code; hand in. \\
+Mar to Apr & Buffer. \\
 \bottomrule
 \end{tabularx}
-\caption{Planning. Writing of the methodology and data chapters runs alongside the empirical work from December onwards.}
+\caption{Planning. \todo{Adjust the dates to my own schedule.}}
 \end{table}
 
-\paragraph{Risks and fallback.} The main theoretical risk is the stability result for the random-walk slow component. If it does not go through, the thesis reports the result for stationary components together with simulation evidence for the random-walk case. The main empirical risk is time: if the schedule slips, the unemployment and volatility applications are reduced to the one- versus two-component comparison with two benchmarks each, and the GDP application remains complete.
+\paragraph{Risks and what I do about them.}
+\begin{itemize}
+  \item \textbf{The data may not pin down the split.} \own{What I do then: this becomes a result; use an imposed restriction and say so.}
+  \item \textbf{Implicit and explicit may differ little on macro series.} \own{What I do then: report when it matters and when it does not; the simulation shows where the difference lies.}
+  \item \textbf{Few large shocks in the data.} \own{Simulation with a known truth; choices fixed before 2020; possibly more countries.}
+  \item \textbf{No stability proof.} \own{Numerical evidence and a clear statement of what is open.}
+\end{itemize}
 
-\todo{Use of AI: the thesis manual requires agreeing AI use with the supervisor in advance. Record the agreement here or in the thesis.}
+\paragraph{Use of AI.}
+\own{State the agreement of 1 October: the assistant works only from downloaded papers, and every claim it makes is checked by hand.}
 
 \bibliographystyle{plainnat}
 \bibliography{references}

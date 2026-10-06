@@ -1,7 +1,40 @@
-% Entries checked against Crossref on 2026-09-04 or 2026-09-30, except:
-% DonkerVanHeel2025 (arXiv preprint) and Nelson1991, GlostenJagannathanRunkle1993,
-% Davies1987, Andrews2001 (taken from the derivation note, not yet Crossref-checked).
+% 15-references.bib  (Job 3, 2026-10-05). Bibliography for the proposal (verification status per entry in comments).
+% AUDITED (job 3 audit, 2026-10-06): only the two corrections listed in audit-15.md were applied (Donker van Heel braces; Beveridge-Nelson issue number and quote marks).
+% Rule: every field below was read from a PDF in papers/ (see 15-references-note.md for file and page).
+% Where the PDF on disk is a working paper, the entry describes the working paper (techreport or misc).
+% Published details that are NOT on the PDF itself but ARE printed in the reference list of another
+% PDF on disk are marked "secondary" in a comment above the entry. No DOI is included anywhere,
+% because no DOI could be read from the PDFs.
+% Existing proposal/references.bib was not edited. Keys are the same as in main.tex.
 
+% ---------- keys cited in proposal/main.tex ----------
+
+% PDF: papers/proposal/CrealKoopmanLucas2011_GAS_models.pdf = working paper version dated 9 August 2011.
+% Journal, volume, number, pages: secondary, reference list of LangeVanOsVanDijk2026 (PDF p.37).
+% Journal details are NOT on the Creal et al. PDF.
+@article{CrealKoopmanLucas2013,
+  author  = {Creal, Drew and Koopman, Siem Jan and Lucas, Andr{\'e}},
+  title   = {Generalized Autoregressive Score Models with Applications},
+  journal = {Journal of Applied Econometrics},
+  year    = {2013},
+  volume  = {28},
+  number  = {5},
+  pages   = {777--795}
+}
+
+% No PDF of the book on disk (papers/penalty-shape/Harvey2013_robust_time_series_models_slides.pdf is
+% lecture slides, not the book). All fields: secondary, reference list of LangeVanOsVanDijk2026 (PDF p.38).
+% Publisher address and number of pages unverified.
+@book{Harvey2013,
+  author    = {Harvey, Andrew C.},
+  title     = {Dynamic Models for Volatility and Heavy Tails: With Applications to Financial and Economic Time Series},
+  publisher = {Cambridge University Press},
+  year      = {2013}
+}
+
+% PDF: papers/core/LangeVanOsVanDijk2026_ISD_filters.pdf, arXiv:2512.02744v3 of 20 April 2026,
+% page 1 says "Forthcoming in Journal of Econometrics". Volume and article number: secondary,
+% reference list of DonkerVanHeel2025 PDF (p.29): "Journal of Econometrics 255, 106251".
 @article{LangeVanOsVanDijk2026,
   author  = {Lange, Rutger-Jan and van Os, Bram and van Dijk, Dick},
   title   = {Implicit score-driven filters for time-varying parameter models},
@@ -9,36 +42,24 @@
   year    = {2026},
   volume  = {255},
   pages   = {106251},
-  doi     = {10.1016/j.jeconom.2026.106251}
+  note    = {arXiv:2512.02744}
 }
 
-@misc{DonkerVanHeel2025,
-  author       = {Donker van Heel, Simon and Lange, Rutger-Jan and van Os, Bram and van Dijk, Dick},
-  title        = {Gradient-based filtering under misspecification: Stability and error bounds},
-  year         = {2025},
-  howpublished = {arXiv preprint 2502.05021}
+% PDF: papers/benchmarks/Blasques2024_robust_BN_score_driven_WP.pdf = Tinbergen
+% Institute Discussion Paper TI 2024-003/III (EconStor copy). The Economics Letters details
+% (journal, volume, article number) are NOT in any PDF on disk: journal details unverified.
+@techreport{BlasquesVanBrummelenGorgiKoopman2024,
+  author      = {Blasques, Francisco and van Brummelen, Janneke and Gorgi, Paolo and Koopman, Siem Jan},
+  title       = {A robust {Beveridge-Nelson} decomposition using a score-driven approach with an application},
+  institution = {Tinbergen Institute},
+  type        = {Tinbergen Institute Discussion Paper},
+  number      = {TI 2024-003/III},
+  year        = {2024}
 }
 
-@article{CrealKoopmanLucas2013,
-  author  = {Creal, Drew and Koopman, Siem Jan and Lucas, Andr{\'e}},
-  title   = {Generalized autoregressive score models with applications},
-  journal = {Journal of Applied Econometrics},
-  year    = {2013},
-  volume  = {28},
-  number  = {5},
-  pages   = {777--795},
-  doi     = {10.1002/jae.1279}
-}
-
-@book{Harvey2013,
-  author    = {Harvey, Andrew C.},
-  title     = {Dynamic Models for Volatility and Heavy Tails: With Applications to Financial and Economic Time Series},
-  publisher = {Cambridge University Press},
-  address   = {Cambridge},
-  year      = {2013},
-  doi       = {10.1017/CBO9781139540933}
-}
-
+% PDF: papers/benchmarks/HarveyLuati2014_filtering_heavy_tails_WP.pdf = Cambridge Working Papers in
+% Economics CWPE 1255, dated 10 December 2012. Journal, volume, number, pages: secondary, reference list
+% of LangeVanOsVanDijk2026 (PDF p.38). Journal details are NOT on the working-paper PDF.
 @article{HarveyLuati2014,
   author  = {Harvey, Andrew and Luati, Alessandra},
   title   = {Filtering with heavy tails},
@@ -46,129 +67,74 @@
   year    = {2014},
   volume  = {109},
   number  = {507},
-  pages   = {1112--1122},
-  doi     = {10.1080/01621459.2014.887011}
+  pages   = {1112--1122}
 }
 
-@article{HarveyLange2018,
-  author  = {Harvey, Andrew and Lange, Rutger-Jan},
-  title   = {Modeling the interactions between volatility and returns using {EGARCH-M}},
-  journal = {Journal of Time Series Analysis},
-  year    = {2018},
-  volume  = {39},
-  number  = {6},
-  pages   = {909--919},
-  doi     = {10.1111/jtsa.12419}
+% PDF: papers/core/DonkerVanHeel2025_gradient_filtering_stability.pdf = arXiv:2502.05021v8, dated
+% 4/5 May 2026 on the PDF. Year 2025 and "Preprint arXiv:2502.05021" are from the reference list of
+% LangeVanOsVanDijk2026 (PDF p.37-38). The PDF carries no journal name: preprint only.
+@misc{DonkerVanHeel2025,
+  author       = {{Donker van Heel}, Simon and Lange, Rutger-Jan and van Os, Bram and van Dijk, Dick},
+  title        = {Gradient-based filtering under misspecification: Stability and error bounds},
+  year         = {2025},
+  howpublished = {arXiv preprint 2502.05021}
 }
 
-@incollection{EngleLee1999,
-  author    = {Engle, Robert F. and Lee, Gary G. J.},
-  title     = {A long-run and short-run component model of stock return volatility},
-  booktitle = {Cointegration, Causality, and Forecasting: A Festschrift in Honour of Clive W. J. Granger},
-  publisher = {Oxford University Press},
-  address   = {Oxford},
-  year      = {1999},
-  pages     = {475--497},
-  doi       = {10.1093/oso/9780198296836.003.0020}
-}
-
-@article{BlasquesVanBrummelenGorgiKoopman2024,
-  author  = {Blasques, Francisco and van Brummelen, Janneke and Gorgi, Paolo and Koopman, Siem Jan},
-  title   = {A robust {Beveridge--Nelson} decomposition using a score-driven approach with an application},
-  journal = {Economics Letters},
-  year    = {2024},
-  volume  = {236},
-  pages   = {111588},
-  doi     = {10.1016/j.econlet.2024.111588}
-}
-
+% PDF: papers/benchmarks/MorleyNelsonZivot2003_BN_vs_UC.pdf, publisher copy. Page 2 footer:
+% "The Review of Economics and Statistics, May 2003, 85(2): 235-243".
 @article{MorleyNelsonZivot2003,
   author  = {Morley, James C. and Nelson, Charles R. and Zivot, Eric},
   title   = {Why are the {Beveridge-Nelson} and unobserved-components decompositions of {GDP} so different?},
-  journal = {Review of Economics and Statistics},
+  journal = {The Review of Economics and Statistics},
   year    = {2003},
   volume  = {85},
   number  = {2},
-  pages   = {235--243},
-  doi     = {10.1162/003465303765299765}
+  pages   = {235--243}
 }
 
+% PDF: papers/benchmarks/KamberMorleyWong2018_BN_filter_WP.pdf = author draft "This draft: March 12, 2017".
+% Journal, volume, number, pages: secondary, reference list of KamberMorleyWong2024_large_shocks_revised.pdf
+% (PDF p.28): "The Review of Economics and Statistics, 100 (3), 550-566". Not on the draft PDF itself.
 @article{KamberMorleyWong2018,
   author  = {Kamber, G{\"u}ne{\c{s}} and Morley, James and Wong, Benjamin},
-  title   = {Intuitive and reliable estimates of the output gap from a {Beveridge-Nelson} filter},
-  journal = {Review of Economics and Statistics},
+  title   = {Intuitive and Reliable Estimates of the Output Gap from a {Beveridge-Nelson} Filter},
+  journal = {The Review of Economics and Statistics},
   year    = {2018},
   volume  = {100},
   number  = {3},
-  pages   = {550--566},
-  doi     = {10.1162/rest_a_00691}
+  pages   = {550--566}
 }
 
-@article{KamberMorleyWong2025,
-  author  = {Kamber, G{\"u}ne{\c{s}} and Morley, James and Wong, Benjamin},
-  title   = {Trend-cycle decomposition in the presence of large shocks},
-  journal = {Journal of Economic Dynamics and Control},
-  year    = {2025},
-  volume  = {173},
-  pages   = {105066},
-  doi     = {10.1016/j.jedc.2025.105066}
+% PDF: papers/penalty-shape/KamberMorleyWong2024_large_shocks_revised.pdf = CAMA Working Paper 24/2024,
+% March 2024, revised August 2024. The Journal of Economic Dynamics and Control details used in the old
+% references.bib (volume 173, article 105066, year 2025) are NOT in any PDF on disk: journal details
+% unverified. Do not cite as JEDC until checked.
+@techreport{KamberMorleyWong2025,
+  author      = {Kamber, G{\"u}ne{\c{s}} and Morley, James and Wong, Benjamin},
+  title       = {Trend-Cycle Decomposition in the Presence of Large Shocks},
+  institution = {Centre for Applied Macroeconomic Analysis, Crawford School of Public Policy, Australian National University},
+  type        = {CAMA Working Paper},
+  number      = {24/2024},
+  year        = {2024},
+  note        = {March 2024, revised August 2024}
 }
 
+% PDF: papers/benchmarks/Hamilton2018_never_use_HP_filter_WP.pdf = NBER Working Paper 23429, May 2017.
+% Journal, volume, number, pages: secondary, reference list of KamberMorleyWong2024_large_shocks_revised.pdf
+% (PDF p.28): "The Review of Economics and Statistics, 100 (5), 831-843". Not on the WP PDF itself.
 @article{Hamilton2018,
   author  = {Hamilton, James D.},
-  title   = {Why you should never use the {Hodrick-Prescott} filter},
-  journal = {Review of Economics and Statistics},
+  title   = {Why You Should Never Use the {Hodrick-Prescott} Filter},
+  journal = {The Review of Economics and Statistics},
   year    = {2018},
   volume  = {100},
   number  = {5},
-  pages   = {831--843},
-  doi     = {10.1162/rest_a_00706}
+  pages   = {831--843}
 }
 
-@article{BeaudryKoop1993,
-  author  = {Beaudry, Paul and Koop, Gary},
-  title   = {Do recessions permanently change output?},
-  journal = {Journal of Monetary Economics},
-  year    = {1993},
-  volume  = {31},
-  number  = {2},
-  pages   = {149--163},
-  doi     = {10.1016/0304-3932(93)90042-E}
-}
-
-@article{Neftci1984,
-  author  = {Neft{\c{c}}i, Salih N.},
-  title   = {Are economic time series asymmetric over the business cycle?},
-  journal = {Journal of Political Economy},
-  year    = {1984},
-  volume  = {92},
-  number  = {2},
-  pages   = {307--328},
-  doi     = {10.1086/261226}
-}
-
-@article{Sichel1993,
-  author  = {Sichel, Daniel E.},
-  title   = {Business cycle asymmetry: A deeper look},
-  journal = {Economic Inquiry},
-  year    = {1993},
-  volume  = {31},
-  number  = {2},
-  pages   = {224--236},
-  doi     = {10.1111/j.1465-7295.1993.tb00879.x}
-}
-
-@article{Friedman1993,
-  author  = {Friedman, Milton},
-  title   = {The ``plucking model'' of business fluctuations revisited},
-  journal = {Economic Inquiry},
-  year    = {1993},
-  volume  = {31},
-  number  = {2},
-  pages   = {171--177},
-  doi     = {10.1111/j.1465-7295.1993.tb00874.x}
-}
-
+% PDF: papers/evaluation/GiacominiWhite2006_conditional_predictive_ability_WP.pdf = working paper,
+% "This version: April 2003". Journal, volume, number, pages: secondary, reference list of
+% Patton2011_volatility_proxies.pdf (PDF p.10): "Econometrica 74(6), 1545-1578". Not on the WP PDF.
 @article{GiacominiWhite2006,
   author  = {Giacomini, Raffaella and White, Halbert},
   title   = {Tests of conditional predictive ability},
@@ -176,90 +142,78 @@
   year    = {2006},
   volume  = {74},
   number  = {6},
-  pages   = {1545--1578},
-  doi     = {10.1111/j.1468-0262.2006.00718.x}
+  pages   = {1545--1578}
 }
 
-@article{ClarkWest2007,
-  author  = {Clark, Todd E. and West, Kenneth D.},
-  title   = {Approximately normal tests for equal predictive accuracy in nested models},
-  journal = {Journal of Econometrics},
-  year    = {2007},
-  volume  = {138},
-  number  = {1},
-  pages   = {291--311},
-  doi     = {10.1016/j.jeconom.2006.05.023}
+% PDF: papers/evaluation/ClarkWest2007_nested_model_tests_WP.pdf = NBER Technical Working Paper 326,
+% August 2006. The WP title page reads "Approximately Normal Test for Equal Predictive Accuracy in
+% Nested Models" (page 1) and "Tests" (page 2). The Journal of Econometrics details are NOT in any PDF
+% on disk: journal details unverified.
+@techreport{ClarkWest2007,
+  author      = {Clark, Todd E. and West, Kenneth D.},
+  title       = {Approximately Normal Tests for Equal Predictive Accuracy in Nested Models},
+  institution = {National Bureau of Economic Research},
+  type        = {Technical Working Paper},
+  number      = {326},
+  year        = {2006},
+  note        = {August 2006}
 }
 
-@article{Patton2011,
-  author  = {Patton, Andrew J.},
-  title   = {Volatility forecast comparison using imperfect volatility proxies},
-  journal = {Journal of Econometrics},
-  year    = {2011},
-  volume  = {160},
-  number  = {1},
-  pages   = {246--256},
-  doi     = {10.1016/j.jeconom.2010.03.034}
-}
+% ---------- newly needed papers (named in \todo in main.tex) ----------
 
-@article{Corsi2009,
-  author  = {Corsi, Fulvio},
-  title   = {A simple approximate long-memory model of realized volatility},
-  journal = {Journal of Financial Econometrics},
-  year    = {2009},
+% PDF: papers/benchmarks/BeveridgeNelson1981_decomposition.pdf, page 1 header
+% "Journal of Monetary Economics 7 (1981) 151-174. North-Holland Publishing Company". The text layer is
+% OCR-garbled (for example "DECOMPOSFT'DDN", "TNT0", "BUSb~+%SS"). Title CONFIRMED by the audit from the page image (46 image strips of page 1 stitched with PIL).
+% Issue number 2: reference list of papers/benchmarks/Blasques2024_robust_BN_score_driven_WP.pdf p.11: "Journal of Monetary economics, 7(2):151-174".
+% Authors read from page 1: "Stephen BEVERIDGE, Charles R. NELSON".
+@article{BeveridgeNelson1981,
+  author  = {Beveridge, Stephen and Nelson, Charles R.},
+  title   = {A new approach to decomposition of economic time series into permanent and transitory components with particular attention to measurement of the `business cycle'},
+  journal = {Journal of Monetary Economics},
+  year    = {1981},
   volume  = {7},
   number  = {2},
-  pages   = {174--196},
-  doi     = {10.1093/jjfinec/nbp001}
+  pages   = {151--174}
 }
 
-@article{DaXiu2021,
-  author  = {Da, Rui and Xiu, Dacheng},
-  title   = {When moving-average models meet high-frequency data: Uniform inference on volatility},
-  journal = {Econometrica},
-  year    = {2021},
-  volume  = {89},
-  number  = {6},
-  pages   = {2787--2825},
-  doi     = {10.3982/ECTA15593}
-}
-
-@article{Nelson1991,
-  author  = {Nelson, Daniel B.},
-  title   = {Conditional heteroskedasticity in asset returns: A new approach},
-  journal = {Econometrica},
-  year    = {1991},
-  volume  = {59},
-  number  = {2},
-  pages   = {347--370}
-}
-
-@article{GlostenJagannathanRunkle1993,
-  author  = {Glosten, Lawrence R. and Jagannathan, Ravi and Runkle, David E.},
-  title   = {On the relation between the expected value and the volatility of the nominal excess return on stocks},
-  journal = {Journal of Finance},
-  year    = {1993},
-  volume  = {48},
-  number  = {5},
-  pages   = {1779--1801}
-}
-
-@article{Davies1987,
-  author  = {Davies, Robert B.},
-  title   = {Hypothesis testing when a nuisance parameter is present only under the alternative},
-  journal = {Biometrika},
-  year    = {1987},
-  volume  = {74},
+% PDF: papers/penalty-shape/HodrickPrescott1997_JMCB_textlayer.pdf, page 1 (JSTOR cover):
+% "Journal of Money, Credit and Banking, Vol. 29, No. 1 (Feb., 1997), pp. 1-16". Issue number 1 and
+% month from the JSTOR cover. Same paper as papers/benchmarks/HodrickPrescott1997_postwar_business_cycles.pdf
+% (image scan, no text layer).
+@article{HodrickPrescott1997,
+  author  = {Hodrick, Robert J. and Prescott, Edward C.},
+  title   = {Postwar {U.S.} Business Cycles: An Empirical Investigation},
+  journal = {Journal of Money, Credit and Banking},
+  year    = {1997},
+  volume  = {29},
   number  = {1},
-  pages   = {33--43}
+  pages   = {1--16}
 }
 
-@article{Andrews2001,
-  author  = {Andrews, Donald W. K.},
-  title   = {Testing when a parameter is on the boundary of the maintained hypothesis},
-  journal = {Econometrica},
-  year    = {2001},
-  volume  = {69},
-  number  = {3},
-  pages   = {683--734}
+% PDF: papers/proposal/OrphanidesVanNorden2001_unreliability_output_gap_CIRANO.pdf = CIRANO Scientific
+% Series 2001s-57, November 2001 (title page). Published as Review of Economics and Statistics 84(4),
+% 569-583 according to the reference list of KamberMorleyWong2024_large_shocks_revised.pdf (PDF p.28)
+% (secondary; not on the CIRANO PDF). Published title there has a hyphen: "Output-Gap".
+@techreport{OrphanidesVanNorden2001,
+  author      = {Orphanides, Athanasios and van Norden, Simon},
+  title       = {The Unreliability of Output Gap Estimates in Real Time},
+  institution = {CIRANO},
+  type        = {Scientific Series},
+  number      = {2001s-57},
+  year        = {2001},
+  note        = {November 2001. Published version: Review of Economics and Statistics 84(4), 569--583 (secondary, unverified against the journal)}
 }
+
+% PDF: papers/proposal/Watson1986_univariate_detrending_stochastic_trends.pdf, page 1 header
+% "Journal of Monetary Economics 18 (1986) 49-75. North-Holland". Published version.
+@article{Watson1986,
+  author  = {Watson, Mark W.},
+  title   = {Univariate detrending methods with stochastic trends},
+  journal = {Journal of Monetary Economics},
+  year    = {1986},
+  volume  = {18},
+  pages   = {49--75}
+}
+
+% NOT OBTAINED, no entry written (see 15-references-note.md): Clark 1987, Harvey 1985, Engle and Lee 1999,
+% and the published-journal PDF of Orphanides and van Norden 2002.
