@@ -142,7 +142,7 @@ followed by the prediction step
 \begin{equation}\label{eq:pred}
   \tau_{t+1|t}=\delta+\upd{\tau},\qquad c_{t+1|t}=\phi\,\upd{c},\qquad 0\le\phi<1,
 \end{equation}
-with $\delta$ the drift of the trend and $\phi$ the persistence of the cycle. The topic description has a diagonal $H=\mathrm{diag}(H_1,H_2)$, one penalty per component. A full $H$ also has an off-diagonal element $H_{12}$.
+with $\delta$ the drift of the trend and $\phi$ the persistence of the cycle. The simplest choice is a diagonal $H=\mathrm{diag}(H_1,H_2)$, one penalty per component. A full $H$ also has an off-diagonal element $H_{12}$.
 
 The log-likelihood depends on the states only through their sum, so \eqref{eq:2c-isd} can be solved in two steps. For a given total $\theta$, the cheapest way to reach it moves the states by $h(\theta-\pred{\theta})/s$, where
 \begin{equation}\label{eq:hs}
@@ -267,7 +267,7 @@ Mar to Apr & Buffer before the 1 May deadline. \\
 \caption{Planning.}
 \end{table}
 
-We do not develop asymptotic theory for the estimator. With a Student-$t$ density and a unit root, \citet{BlasquesVanBrummelenGorgiKoopman2024} note that consistency and asymptotic normality of the maximum likelihood estimator cannot be established, and the one-component proofs do not cover our case either (Section~\ref{sec:theory}). The topic description also mentions different learning rates for good and bad news. We treat this as an extension for the asymmetry of unemployment, to be added once the symmetric filter is understood, because with asymmetric updates the trend is no longer the long-run forecast of the series, which would change what the filter estimates.
+We do not develop asymptotic theory for the estimator. With a Student-$t$ density and a unit root, \citet{BlasquesVanBrummelenGorgiKoopman2024} note that consistency and asymptotic normality of the maximum likelihood estimator cannot be established, and the one-component proofs do not cover our case either (Section~\ref{sec:theory}). A further possibility is different learning rates for good and bad news. We treat this as an extension for the asymmetry of unemployment, to be added once the symmetric filter is understood, because with asymmetric updates the trend is no longer the long-run forecast of the series, which would change what the filter estimates.
 
 The main risks, and what we do about them, are the following.
 \begin{itemize}
