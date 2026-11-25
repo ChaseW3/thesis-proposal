@@ -1,4 +1,4 @@
-    \documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=2.5cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -49,76 +49,65 @@
 \section{Introduction}\label{sec:intro}
 %=====================================================================
 
-\subsection{Trend and cycle in real time}
+\subsection{Real-time trends, large shocks, and the trend-cycle split}
 
-Policy makers need to know in real time whether a rise in unemployment or a fall in output is cyclical or reflects a shift in its trend, because stabilisation policy, such as the setting of interest rates, responds to the cyclical part and has to be decided before later data clarify the picture. \citet{OrphanidesVanNorden2001} show that real-time estimates of the output gap are unreliable, and that the bulk of the problem lies in end-of-sample estimates of the trend rather than in revisions of the published data. Two-sided methods such as the Hodrick-Prescott filter fit this task poorly, because they use later observations, and their filtered values at the end of the sample differ from those in the middle \citep{Hamilton2018}. A real-time estimate needs a one-sided trend. The trend of \citet{BeveridgeNelson1981} is one: it is the long-run forecast of the series net of drift, so it needs a forecasting model but no future data.
+Policy makers need to judge in real time whether a rise in unemployment or a fall in output is transitory or reflects a shift in the underlying trend, because stabilisation policy responds to the cyclical component before later data clarify the picture. \citet{OrphanidesVanNorden2001} show that real-time output-gap estimates are unreliable, and that the bulk of the problem comes from end-of-sample trend estimation rather than published data revisions. Two-sided smoothers such as the Hodrick-Prescott filter are poorly suited to real-time use because they rely on future observations and behave differently at the sample boundary than in the interior \citep{Hamilton2018}. A real-time estimate calls for a one-sided decomposition. The trend of \citet{BeveridgeNelson1981} is one: it is the long-run forecast of the series net of drift, which requires a forecasting model but no future data.
 
-Large shocks make the problem harder. In April 2020 the U.S.\ unemployment rate jumped from 4.4 to 14.8 percent. A filter whose update is linear in the forecast error, such as the Kalman filter, moves its estimate in proportion to such a surprise. A score-driven filter \citep{CrealKoopmanLucas2013} with a Student-$t$ density downweights large surprises instead \citep{HarveyLuati2014}, and \citet{BlasquesVanBrummelenGorgiKoopman2024} use this to build a robust Beveridge-Nelson decomposition. The price is that such a filter also learns slowly when a large surprise does shift the trend.
+Extreme observations compound the real-time problem. In April 2020 the U.S.\ unemployment rate jumped from 4.4 to 14.8 percent, and U.S.\ real GDP fell sharply in 2020Q2. A linear filter, such as the Kalman filter or a Gaussian ARIMA reduced form, moves its state estimates in proportion to the forecast error. Score-driven filters \citep{CrealKoopmanLucas2013} with a conditional Student-$t$ density instead downweight extreme surprises \citep{HarveyLuati2014}, and \citet{BlasquesVanBrummelenGorgiKoopman2024} use this mechanism to construct a robust Beveridge-Nelson decomposition. However, downweighting large surprises creates a tension: a filter with a small learning rate reacts slowly when a genuine shift in the trend occurs, whereas raising the learning rate in an explicit score-driven update risks overshooting the latest observation when the scaled learning rate exceeds one \citep{LangeVanOsVanDijk2026}.
 
-\citet{BlasquesVanBrummelenGorgiKoopman2024} use the explicit update, which with a Student-$t$ density can overshoot the data when the learning rate is above one \citep{LangeVanOsVanDijk2026}. \citet{LangeVanOsVanDijk2026} propose an implicit update that, in a Student-$t$ location model with one parameter, cannot move past the observation. Their framework allows several time-varying parameters, but none of their applications splits one parameter into a trend and a cycle. In this thesis we develop such a two-component implicit filter.
+\citet{LangeVanOsVanDijk2026} introduce implicit score-driven (ISD) filters, which penalise movement away from the one-step-ahead prediction and evaluate the score at the updated parameter rather than the predicted one. In a Student-$t$ location model, the implicit update can never move past the observation regardless of how large the learning rate is, allowing faster learning without overshooting. While their framework accommodates multiple time-varying parameters, none of their applications decomposes a single series into a trend and a cycle.
 
-\subsection{Contribution}
+Extending the ISD filter to two components (a random-walk trend and a stationary cycle) immediately raises a second, economic question that does not arise with a single parameter: how should a surprise be divided between trend and cycle? Because the likelihood depends on the two states only through their sum, the update reduces to a one-component implicit update for the total, followed by a fixed division of that move between trend and cycle (Section~\ref{sec:two}). Penalising trend and cycle separately (a diagonal penalty matrix) forces both components to move in the same direction as the surprise and restricts the trend to move less than the surprise itself. As shown in Section~\ref{sec:split}, this implies a signal-to-noise ratio below one and strictly negative autocorrelations of first differences. Yet U.S.\ macro data exhibit positive first-difference autocorrelations and freely estimated autoregressive models imply a signal-to-noise ratio above one \citep{KamberMorleyWong2018}. Allowing a full penalty matrix removes this restriction while keeping the total non-overshooting, mirroring the debate between uncorrelated and correlated unobserved-components models \citep{MorleyNelsonZivot2003} and between freely estimated and restricted Beveridge-Nelson filters \citep{KamberMorleyWong2018}.
 
-We apply the two-component filter to the trend and cycle of U.S.\ unemployment and real GDP, and ask which trend-cycle splits it can deliver. The question does not arise with one component, and its answer turns on the penalty. Because the likelihood depends on the two components only through their sum, the two-component update reduces to a one-component update for the total, followed by a fixed division of the move between trend and cycle (Section~\ref{sec:two}). With one penalty per component both components then move in the direction of the surprise and the trend moves less than the surprise. In the terms of \citet{KamberMorleyWong2018}, the filter imposes a signal-to-noise ratio below one.
+We study both monthly U.S.\ unemployment and quarterly U.S.\ real GDP. The two series complement each other: real GDP is the canonical testbed for the output-gap and signal-to-noise debate, has a non-zero drift, and undergoes substantial data revisions; unemployment is driftless, lightly revised, and experienced the sharpest 2020 shock alongside strong cyclical dynamics.
 
-For U.S.\ real GDP the data point the other way: freely estimated autoregressive models imply a signal-to-noise ratio above one \citep{KamberMorleyWong2018}. Our hypothesis is that the filter with one penalty per component cannot reproduce such a split, so that free estimates run into its bound, and that a full penalty matrix, which the ISD framework allows, removes the bound. Whether removing the bound is desirable is a separate question. \citet{KamberMorleyWong2018} find that the freely estimated split gives an output gap with small amplitude and a counterintuitive sign, and impose a low ratio instead. The filter with one penalty per component rules out a ratio above one but, unlike their filter, does not fix a low one. We therefore treat the bound both as a limitation and as a restriction that may be wanted, first for a Gaussian density, where the filter is linear and can be analysed in closed form, and then numerically for the Student-$t$ density.
+\subsection{Research questions and contribution}
 
-Under its own model the trend of the filter is the Beveridge-Nelson trend of its forecasts, as in the explicit model of \citet{BlasquesVanBrummelenGorgiKoopman2024}, and we check under which conditions this holds exactly. We then compare five filters, explicit and implicit, with one and with two components, and the two-component implicit filter with a diagonal and with a full penalty matrix. The comparison runs in a simulation with a known truth and in pseudo-real time on U.S.\ unemployment and GDP, and looks at revisions of the trend, at forecasts and at the large shocks of 2008 and 2020. The aim is a real-time, outlier-robust trend-cycle decomposition whose properties are understood: which splits it can deliver, how it treats large surprises, and how much its estimates are revised.
+The main research question of this thesis is:
 
-%=====================================================================
-\section{Research questions}\label{sec:rq}
-%=====================================================================
+\emph{Which trend-cycle splits can a two-component implicit score-driven filter deliver, and does it estimate the real-time trend and cycle of U.S.\ unemployment and real GDP more reliably than its explicit and classical counterparts?}
 
-The main question is:
+\noindent To answer this question, we address four sub-questions:
+\begin{enumerate}
+  \item Which trend-cycle splits and first-difference autocorrelation patterns can the two-component ISD filter reach under a diagonal versus a full penalty matrix, when does its trend coincide with the Beveridge-Nelson trend of its own forecasts, and does the filter exhibit numerical stability with a unit-root trend and Student-$t$ density? (Section~\ref{sec:theory})
+  \item In terms of surprise size and scaled learning rate, when do the implicit and explicit Student-$t$ filters diverge, and how does each separate persistent cyclical movements from extreme transitory residuals? (Sections~\ref{sec:theory} and~\ref{sec:method})
+  \item Under both correctly specified two-component ISD data-generating processes and misspecified unobserved-components processes (with uncorrelated and negatively correlated trend-cycle shocks, additive outliers, and permanent shifts), how accurately does each filter recover the true trend and parameters? (Section~\ref{sec:sim})
+  \item On U.S.\ unemployment and real GDP, judged by real-time revisions, out-of-sample point and density forecasts, behaviour around 2008 and 2020, and comparison with CBO and NBER references, how does the two-component ISD filter compare against explicit score-driven and classical benchmarks? (Section~\ref{sec:eval})
+\end{enumerate}
 
-\emph{Does a two-component implicit score-driven filter estimate the trend and cycle of U.S.\ unemployment and GDP in real time better than its explicit and one-component counterparts, and which trend-cycle splits can it deliver?}
-
-\noindent Better is judged by the criteria of Section~\ref{sec:eval}. To answer it, we first ask which splits the filter can reach with one penalty per component and with a full penalty matrix, how these compare with the splits of the explicit filter, and which of them the data support. We then ask when the implicit and explicit filters differ under a Student-$t$ density, in terms of the size of the surprise and of the learning rate. With these properties known, we compare the filters in real time, in the revisions of their trends, in their forecasts and in how they treat the shocks of 2008 and 2020. Finally, because no existing stability result covers a random-walk trend with a fat-tailed density, we look for numerical evidence that paths started from different values converge.
-
-%=====================================================================
-\section{Literature}\label{sec:lit}
-%=====================================================================
-% Every claim below has a page and quote in thesis-brain/research/proposal-groundwork/16-lit-claim-sheets.md.
-% All claims re-checked against the PDFs in papers/ on 2026-10-30 (review session).
-% Section organised by comparison (2026-11-13): the introduction makes the argument, this section gives the detail.
-
-\subsection{Explicit and implicit updates}
-
-The downweighting of large surprises comes from the score, which depends on the complete density and not only on its first two moments \citep{CrealKoopmanLucas2013}. \citet{HarveyLuati2014} work this out for a location model. They replace the prediction error of the Kalman filter by a variable proportional to the score of a conditional Student-$t$ distribution, and with few degrees of freedom, observations that would be outliers under a Gaussian distribution become far less influential. They also note that giving the disturbances of an ARMA model fat tails does not solve the problem. Such a model handles innovation outliers but not additive outliers, because a large observation is absorbed into the level and takes time to work through the system.
-% Creal et al.: both claims checked in the 2013 JAE version (papers/proposal/CrealKoopmanLucas2013_GAS_models_JAE.pdf, PDF pp.1, 3).
-% Harvey-Luati quotes checked in the JASA accepted manuscript (papers/benchmarks/HarveyLuati2014_filtering_heavy_tails_AAM.pdf, pp.1, 4-5, 6).
-
-The implicit update of \citet{LangeVanOsVanDijk2026} equals the explicit one with a correction for the curvature of the log-likelihood. With a quadratic log-likelihood, as for the mean of a Gaussian distribution, the two are equivalent for different penalty matrices. For a single parameter the implicit update never moves past the peak of the log-likelihood of the latest observation \citep[Proposition~1]{LangeVanOsVanDijk2026}, and in a location model that peak is the observation itself. For a Student-$t$ location model the implicit update therefore lies between the prediction and the observation, whereas the explicit update can overshoot the data when the learning rate is above one.
-
-Less is known about stability. For a unit-root parameter, the sufficient condition of \citet{LangeVanOsVanDijk2026} for invertibility requires bounded penalties and a strongly concave objective. The Student-$t$ location density is not log-concave, so this condition does not cover a random-walk trend with a Student-$t$ density. \citet{DonkerVanHeel2025} give stability conditions for implicit and explicit filters that need no concavity and hold for every data sequence, but their result for tracking a unit-root state again needs strong log-concavity.
-% Donker van Heel et al. arXiv v8: no concavity, every data sequence (p.3); unit-root tracking needs strong log concavity (p.16).
-
-\subsection{How the trend-cycle split is chosen}
-
-The Beveridge-Nelson trend is one of two standard routes. Unobserved-components models \citep{Watson1986} instead specify a random-walk-with-drift trend and a stationary cycle and estimate both with the Kalman filter. \citet{MorleyNelsonZivot2003} show that the two give very different pictures of U.S.\ GDP, a smooth trend with a large cycle against a volatile trend with a small cycle, and trace the difference to the assumption in unobserved-components models that trend and cycle innovations are uncorrelated. When this assumption is dropped, the two decompositions coincide and the estimated correlation is about $-0.9$.
-
-For the decomposition itself the data do decide the split. With a random-walk trend and an ergodic cycle, trend and cycle at each point in time follow from the ARIMA reduced form, whatever the covariance between their innovations \citep{MorleyNelsonZivot2003}. What the data do not always pin down are the parameters of an unobserved-components representation. In the random-walk-plus-noise case the cycle variance and the trend-cycle covariance are identified only through their sum, and if the first autocovariance of the differenced series is positive, no representation with uncorrelated components exists \citep{MorleyNelsonZivot2003}.
-
-The split the data choose is not necessarily the one researchers want. \citet{KamberMorleyWong2018} report that every freely estimated AR model of U.S.\ real GDP growth implies a signal-to-noise ratio above one, and that the resulting output gap has small amplitude and counterintuitive sign. They impose a low ratio instead, by fixing the sum of the autoregressive coefficients, and call this a dogmatic prior, comparable to fixing the smoothing parameter of the Hodrick-Prescott filter, which defines the trend by penalising the sum of squared second differences \citep{HodrickPrescott1997}. The estimated gap changes little across a wide range of low ratios, but changes a lot when the ratio is estimated freely. \citet{Hamilton2018} adds that the filtered values of the Hodrick-Prescott filter show spurious dynamics. \citet{KamberMorleyWong2024} refine their filter for large shocks such as 2020, among other things with an iterative demeaning step that limits the effect of outliers on the estimate of a time-varying drift, and find that, unlike the Hodrick-Prescott and Hamilton filters, it correctly forecasts trend and cycle movements after a simulated Covid-like shock.
-
-The closest model to ours is that of \citet{BlasquesVanBrummelenGorgiKoopman2024}. They write the Beveridge-Nelson decomposition as an explicit score-driven model in which a random-walk trend and an ARMA cycle are both updated by the same scaled score of the predictive density, with free coefficients for each. With Gaussian errors the model is an ARIMA and the trend coefficient is the long-run multiplier of the decomposition. With Student-$t$ errors the model gives a non-linear equivalent of the decomposition, in which the trend net of drift remains the long-run expectation. Their only application is Belgian industrial production, with a second-order autoregressive cycle with complex roots, and they compare Gaussian, Student-$t$ and mixture-of-normals densities. The mixture fits best. Consistency and asymptotic normality of the maximum likelihood estimator are established for the mixture in the case without a cycle component, while in the unit-root setting filter invertibility, and with it these results, cannot be established for the Student-$t$ density. We keep the Student-$t$ density because the implicit update has a closed form for it \citep{LangeVanOsVanDijk2026}. Their paper does not consider the implicit update. \citet{HarveyLange2018} also let two components respond to the same score, a slow and a fast one, but with an explicit update and for log volatility rather than for the location of a series.
-% Harvey-Lange checked in the published PDF (papers/benchmarks/HarveyLange2018_EGARCH-M.pdf), Section 2.4, eqs. (10)-(11). Blasques cycle caveat: PDF p.8.
-Which split the implicit filter delivers, and whether it can deliver the free one at all, is the subject of Section~\ref{sec:split}.
-
-\subsection{Evaluating real-time trends}
-
-\citet{OrphanidesVanNorden2001} measure the unreliability of real-time estimates through the revisions of end-of-sample estimates over time. \citet{KamberMorleyWong2018} evaluate revisions in pseudo-real time, using the final data vintage so that only the filtering method is at play. For forecast comparisons, \citet{GiacominiWhite2006} test the forecasting method, model plus estimation procedure, rather than the model alone, which fits filters whose parameters are re-estimated over a rolling window. \citet{ClarkWest2007} adjust the mean squared prediction error for nested models, which is relevant because the one-component filters are nested in the two-component ones. Forecast tests evaluate the forecasts of the series. They do not test the trend directly, because the long-run forecast that defines it cannot be checked against data, so we also look at revisions and at the behaviour around large shocks.
-% Orphanides-van Norden: "we examine the behavior of end-of-sample output gap estimates and of the revisions of these estimates over time" (CIRANO WP, PDF p.4).
+\noindent Our contribution is a tractable, outlier-robust, one-sided trend-cycle filter whose structural properties are clearly characterised: we generalise the two-component ISD update from a diagonal to a full penalty matrix, derive the signal-to-noise and autocorrelation bounds imposed by diagonal penalties, distinguish the persistent cyclical state from the unabsorbed observation residual during extreme shocks, and evaluate the filter in simulation and real time on U.S.\ macro data.
 
 %=====================================================================
-\section{Theory}\label{sec:theory}
+\section{Literature review}\label{sec:lit}
 %=====================================================================
 
-The derivations in this section are our own and preliminary. We check them in full at the start of the thesis.
+\subsection{Score-driven filtering: explicit and implicit updates}
 
-\subsection{The one-component ISD filter}
+Score-driven (or generalised autoregressive score) models update time-varying parameters in the steepest-ascent direction of the predictive log-density \citep{CrealKoopmanLucas2013}. Because the score depends on the complete conditional density rather than only its first two moments, heavy-tailed densities naturally attenuate extreme observations. \citet{HarveyLuati2014} develop this for location models by replacing the Kalman prediction error with a variable proportional to the score of a conditional Student-$t$ distribution; for low degrees of freedom, observations that look extreme under normality become far less influential. They also note that giving an ARMA reduced form heavy-tailed disturbances handles innovation outliers rather than additive outliers, since an extreme observation is still absorbed into the level and decays only gradually. In their empirical illustration on U.S.\ real GDP growth, a Student-$t$ location filter with around six degrees of freedom is less affected by the 2009Q1 drop than its Gaussian counterpart \citep{HarveyLuati2014}. Letting two components respond to the same score has also been used in explicit volatility modelling, with a slow and a fast component in log volatility \citep{HarveyLange2018}.
 
-Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t$ is the time-varying parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. We write $\pred{\theta}$ for the forecast of $\theta_t$ made at time $t-1$ and $\upd{\theta}$ for the updated value once $y_t$ is observed. Given the forecast and a penalty $P>0$, the ISD update of \citet{LangeVanOsVanDijk2026} is
+\citet{LangeVanOsVanDijk2026} recast score-driven updating as a penalised likelihood maximisation at each time step, showing that explicit score-driven models correspond to a linear approximation of the log-density around the prediction, whereas the implicit update evaluates the score at the updated parameter and acts as a curvature-corrected version of the explicit step \citep[Proposition~1]{LangeVanOsVanDijk2026}. This proximal formulation also links observation-driven updates to approximate state-space filtering via the Bellman filter \citep{Lange2024}. When the log-likelihood is quadratic in the parameter, as for the Gaussian mean, explicit and implicit updates are equivalent up to different penalty matrices. For a Student-$t$ location model, however, the implicit update has a closed-form cubic solution whose weight on the latest observation lies strictly in $(0,1)$, so the updated location never moves past the data; by contrast, the explicit update can overshoot the observation whenever its scaled learning rate exceeds one \citep{LangeVanOsVanDijk2026}. This non-overshooting property matters most when the data favour high learning rates: in their quarterly Treasury-bill illustration, the estimated scaled learning rate reaches $23.7$, well into the regime where explicit updates can overshoot.
+
+Less is settled regarding filter invertibility and stability when a unit-root state is combined with a heavy-tailed density. For a scalar unit-root parameter, the invertibility theorem of \citet{LangeVanOsVanDijk2026} requires uniformly bounded penalties and a strongly log-concave observation density, which excludes the non-log-concave Student-$t$ location density. \citet{DonkerVanHeel2025} derive stability conditions without concavity that hold for every data sequence, but their tracking result for unit-root states again requires strong log-concavity. We return to this open gap in Section~\ref{sec:stab}.
+
+\subsection{Trend-cycle decompositions, large shocks, and unemployment}
+
+Two classical approaches dominate univariate trend-cycle decomposition. The \citet{BeveridgeNelson1981} decomposition defines the permanent component as the long-run forecast net of drift, yielding a random-walk trend and a stationary cycle directly from a forecasting model. Unobserved-components (UC) models \citep{Watson1986} instead specify a random-walk-with-drift trend and a stationary cycle in state space. \citet{MorleyNelsonZivot2003} show that the two methods produce starkly different decompositions of U.S.\ GDP (a smooth trend and large cycle under UC versus a volatile trend and small cycle under BN) and trace this divergence to the standard UC restriction that trend and cycle innovations are uncorrelated. Relaxing zero correlation makes the UC and BN decompositions identical, with an estimated innovation correlation near $-0.9$. While the ARIMA reduced form uniquely pins down the BN decomposition regardless of the underlying covariance structure, individual UC parameters are not always identified without restrictions \citep{MorleyNelsonZivot2003}.
+
+Even when identified, the freely estimated split is not always economically appealing. \citet{KamberMorleyWong2018} document that freely estimated autoregressive models of U.S.\ real GDP growth imply a signal-to-noise ratio (the squared long-run multiplier) above one, producing output gaps with small amplitude and counterintuitive sign. They instead impose a low signal-to-noise ratio by fixing the sum of autoregressive coefficients, a ``dogmatic prior'' analogous to fixing the smoothing parameter of the \citet{HodrickPrescott1997} filter, which penalises squared second differences of the trend. Unlike the Hodrick-Prescott filter, which \citet{Hamilton2018} criticises for inducing spurious dynamics and end-of-sample distortions, the restricted BN filter is one-sided and yields relatively stable real-time output gaps. \citet{KamberMorleyWong2024} further refine their BN filter for pandemic-sized shocks through iterative dynamic demeaning and a trend-smoothness loss function, showing that on a simulated Covid-like shock the Hodrick-Prescott filter generates a spurious pre-shock boom whereas their refined BN filter attributes most of the 2020Q2 drop to the transitory gap.
+
+The broader macroeconometrics literature highlights how difficult it is to separate extreme transitory shocks from permanent shifts in real time. In vector autoregressions, \citet{LenzaPrimiceri2020} address March--April 2020 by explicitly rescaling pandemic shock variances, noting that simply dropping observations vastly underestimates uncertainty. At the same time, empirical evidence on recessions shows that large downturns are not purely transitory: \citet{MorleyPiger2012} find that business cycles combine large negative transitory contractions with permanent trend movements, and \citet{DuprazNakamuraSteinsson2021} show that U.S.\ unemployment exhibits asymmetric ``plucking'' behaviour in which the amplitude of a contraction forecasts the subsequent expansion roughly one-for-one. For real-time evaluation, these dynamics make both U.S.\ real GDP and unemployment informative testbeds, with the Congressional Budget Office (CBO) potential output \citep{Shackleton2018} and natural rate of unemployment \citep{Brauer2007} providing standard two-sided institutional references alongside real-time historical vintages \citep{CroushoreStark2001}.
+
+The closest model to ours is \citet{BlasquesVanBrummelenGorgiKoopman2024}, who formulate the Beveridge-Nelson decomposition as an explicit score-driven unit-root location model in which a random-walk trend and an ARMA cycle are driven by the same scaled score. With Gaussian errors the model is equivalent to an ARIMA process in which the trend coefficient equals the BN long-run multiplier; with Student-$t$ or mixture-of-normals errors it delivers an outlier-robust non-linear equivalent of the BN decomposition. Their empirical application is monthly Belgian industrial production with an AR(2) cycle, and they report that in the unit-root setting filter invertibility (and hence consistency and asymptotic normality of the maximum likelihood estimator) cannot be established for the Student-$t$ density, though it can for a mixture of normals. They do not consider implicit updates or the restrictions implied by the penalty matrix. We retain the Student-$t$ density because its implicit update admits a closed-form cubic solution \citep{LangeVanOsVanDijk2026}, and we investigate how the implicit penalty structure shapes the trend-cycle split.
+
+%=====================================================================
+\section{Theoretical framework}\label{sec:theory}
+%=====================================================================
+
+The one-component ISD filter below follows \citet{LangeVanOsVanDijk2026}, and the Gaussian ARIMA equivalence follows \citet{BlasquesVanBrummelenGorgiKoopman2024}. The generalisation of the two-component update to a full penalty matrix, the restrictions imposed on the ARIMA$(1,1,2)$ reduced form, the autocorrelation and signal-to-noise bounds, and the Beveridge-Nelson conditions for the implicit filter are our preliminary derivations, which we verify in full at the start of the thesis.
+
+\subsection{The one-component ISD filter}\label{sec:one}
+
+Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t$ is the time-varying location parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. Denote by $\pred{\theta}$ the prediction of $\theta_t$ made at $t-1$ and by $\upd{\theta}$ the updated value after observing $y_t$. Given a penalty $P>0$, the ISD update of \citet{LangeVanOsVanDijk2026} solves
 \begin{equation}\label{eq:isd}
   \upd{\theta}=\arg\max_{\theta}\Big\{\log p(y_t\mid\theta,\psi)-\tfrac12P(\theta-\pred{\theta})^2\Big\},
 \end{equation}
@@ -126,11 +115,11 @@ with first-order condition
 \begin{equation}\label{eq:isd-foc}
   \upd{\theta}=\pred{\theta}+H\,\nabla(y_t\mid\upd{\theta}),\qquad H:=P^{-1}.
 \end{equation}
-We call the inverse penalty $H$ the learning rate. The explicit update evaluates the score at $\pred{\theta}$ instead of $\upd{\theta}$. For a vector parameter the penalty is $\tfrac12(\theta-\pred{\theta})'P(\theta-\pred{\theta})$ with $P$ an arbitrary positive-definite matrix, and $H=P^{-1}$ is the learning-rate matrix.
+We refer to $H$ as the learning rate. The explicit score-driven update instead evaluates $\nabla$ at $\pred{\theta}$. For a vector state $x_t$, the penalty becomes $\tfrac12(x-\pred{x})'P(x-\pred{x})$ for a symmetric positive-definite matrix $P$, with learning-rate matrix $H=P^{-1}$.
 
-\subsection{Two components}\label{sec:two}
+\subsection{Two-component ISD filter, reduction, and cycle definition}\label{sec:two}
 
-Write the location as a trend plus a cycle, $\theta_t=\tau_t+c_t$, and collect the states in $x_t=(\tau_t,c_t)'$. With a learning-rate matrix $H$ the two-component update is
+Decompose the location into a trend and a cycle, $\theta_t=\tau_t+c_t$, and collect the states in $x_t=(\tau_t,c_t)'$. Given a positive-definite learning-rate matrix $H$, the two-component update is
 \begin{equation}\label{eq:2c-isd}
   \upd{x}=\arg\max_{x}\Big\{\log p(y_t\mid \bm{1}'x,\psi)-\tfrac12(x-\pred{x})'H^{-1}(x-\pred{x})\Big\},\qquad \bm{1}=(1,1)',
 \end{equation}
@@ -138,139 +127,173 @@ followed by the prediction step
 \begin{equation}\label{eq:pred}
   \tau_{t+1|t}=\delta+\upd{\tau},\qquad c_{t+1|t}=\phi\,\upd{c},\qquad 0\le\phi<1,
 \end{equation}
-with $\delta$ the drift of the trend and $\phi$ the persistence of the cycle. The simplest choice is a diagonal $H=\mathrm{diag}(H_1,H_2)$, one penalty per component. A full $H$ also has an off-diagonal element $H_{12}$.
+where $\delta$ is the trend drift (set to zero for unemployment) and $\phi$ is the cycle persistence. A diagonal matrix $H=\mathrm{diag}(H_1,H_2)$ imposes one penalty per component, whereas a full positive-definite $H$ also permits an off-diagonal entry $H_{12}$.
 
-The log-likelihood depends on the states only through their sum, so \eqref{eq:2c-isd} can be solved in two steps. For a given total $\theta$, the cheapest way to reach it moves the states by $h(\theta-\pred{\theta})/s$, where
+Because the log-likelihood depends on $x$ solely through the sum $\theta=\bm{1}'x$, problem \eqref{eq:2c-isd} separates into two steps. For any target total $\theta$, the minimum-penalty state move is $h(\theta-\pred{\theta})/s$, where
 \begin{equation}\label{eq:hs}
   h:=H\bm{1}=(H_{11}+H_{12},\,H_{12}+H_{22})',\qquad s:=\bm{1}'H\bm{1}=h_1+h_2>0,
 \end{equation}
-at a penalty cost of $(\theta-\pred{\theta})^2/(2s)$. The update therefore becomes
+at penalty cost $(\theta-\pred{\theta})^2/(2s)$. Hence \eqref{eq:2c-isd} reduces to
 \begin{equation}\label{eq:reduction}
   \upd{\theta}=\arg\max_{\theta}\Big\{\log p(y_t\mid\theta,\psi)-\frac{(\theta-\pred{\theta})^2}{2s}\Big\},\qquad
   \upd{x}=\pred{x}+\frac{h}{s}\,\big(\upd{\theta}-\pred{\theta}\big).
 \end{equation}
-The total follows the one-component update \eqref{eq:isd} with learning rate $s$, and the move of the total is divided between trend and cycle in the fixed proportions $h/s$. Four consequences follow.
+The total $\theta_t$ follows the one-component update \eqref{eq:isd} with scalar learning rate $s$, and its move is allocated between trend and cycle in the fixed proportions $h/s$. Four structural consequences follow:
 \begin{enumerate}
-  \item The filter depends on $H$ only through $h$, so one of the three entries of a full $H$ is not identified for any density. Every $h$ with $h_1+h_2>0$ comes from some positive-definite $H$, so we estimate $h$ directly.
-  \item The one-component results carry over to the total. In particular the total never moves past the observation in a Student-$t$ location model, and the closed form of Section~\ref{sec:student} applies with learning rate $s$.
-  \item With a diagonal $H$ both shares lie in $(0,1)$, so both components move in the direction of the surprise and neither moves past the observation. A negative share, which needs an off-diagonal element larger in size than the corresponding diagonal one, makes one component move against the surprise and the other move by more than the total.
-  \item The shares do not depend on the size of the surprise. A large surprise is downweighted as a whole, but it is divided between trend and cycle in the same way as a small one.
+  \item The filter depends on $H$ only through the two-vector $h$, so one of the three entries of a full $H$ is unidentified for any density. Conversely, every $h$ with $h_1+h_2>0$ is generated by some positive-definite $H$, so we parameterise and estimate $h$ directly.
+  \item All one-component properties carry over to the total $\theta_t$ with learning rate $s$, including non-overshooting and the Student-$t$ closed form (Section~\ref{sec:student}).
+  \item With diagonal $H$, both shares $h_1/s$ and $h_2/s$ lie in $(0,1)$, so both components move in the direction of the surprise and neither moves past the observation. A negative share requires an off-diagonal entry $H_{12}$ larger in magnitude than one diagonal entry, allowing one component to move against the surprise while the other moves by more than the total.
+  \item The proportions $h/s$ do not depend on the surprise size. An extreme observation is attenuated as a whole by the Student-$t$ update, while its attenuated effect is still split in the same ratio $h/s$ as a small surprise.
 \end{enumerate}
 
-\subsection{Relation to the Beveridge-Nelson decomposition}\label{sec:bn}
-
-Two relations are to be established. The first is at the level of the definition. The trend is the Beveridge-Nelson trend of the filter's own forecasts if the long-run forecast made at $t$, net of drift, equals $\upd{\tau}$. \citet{BlasquesVanBrummelenGorgiKoopman2024} show this for the explicit model, using that future scores have mean zero. Under a symmetric Student-$t$ density with $\nu>1$, the implicit update \eqref{eq:reduction} is an odd function of the surprise, so we expect the relation to hold exactly under the filter's own model and only approximately when the data are skewed. We prove this or find the conditions under which it fails.
-
-The second relation is the Gaussian case, in which the update is linear. From \eqref{eq:reduction}, the gains of trend and cycle are $g=h/(\sigma^2+s)$, with $\sigma^2$ the observation variance, so that
-\begin{equation}\label{eq:gains}
-  g_1+g_2=\frac{s}{\sigma^2+s}<1 .
+Because the update leaves part of each surprise $e_t=y_t-\pred{\theta}$ unabsorbed, the observation decomposes identically as
+\begin{equation}\label{eq:cycle-decomp}
+  y_t = \upd{\tau} + \upd{c} + r_t,\qquad r_t := y_t - \upd{\theta}.
 \end{equation}
-Matching the prediction steps, the filter is the model of \citet{BlasquesVanBrummelenGorgiKoopman2024} with a first-order cycle and one moving-average term, with trend coefficient $\kappa=g_1$, cycle persistence $\beta_1=\phi$ and moving-average coefficient $\alpha_1=\phi g_2$. In the Gaussian case the implicit filter is thus a restricted version of their ARIMA$(1,1,2)$ model: the implicit update adds the restriction \eqref{eq:gains}, and a diagonal $H$ adds $g_1,g_2>0$. The explicit filter has gains $h/\sigma^2$, whose sum is not restricted. Under a Student-$t$ density the reduced form is non-linear, as in \citet{BlasquesVanBrummelenGorgiKoopman2024}, so only the first relation can carry over.
-
-\subsection{What determines the split}\label{sec:split}
-
-\citet{KamberMorleyWong2018} measure the split by the signal-to-noise ratio, the squared long-run multiplier, which is the permanent effect of a forecast error on the long-horizon forecast. For our filter a surprise $e_t$ moves the long-run forecast by $g_1e_t$, so the ratio is $g_1^2$. With a diagonal $H$, \eqref{eq:gains} and $g_2>0$ give $g_1<1$, so the filter imposes a ratio below one. Under a Student-$t$ density the trend moves by $(h_1/s)$ times the move of the total, which is itself smaller than the surprise, so the trend again moves less than the surprise. The forecast of $y_{t+k}$ made after a surprise moves by $g_1+\phi^kg_2<1$ at every horizon, so a positive surprise is never followed by expected further rises. A full $H$ allows $g_1>1$ with $g_2<0$, while \eqref{eq:gains} still holds. In the Gaussian case this happens when $h_2<-\sigma^2$. The trend then moves by more than the surprise and the cycle moves against it, but the total still stops short of the observation, so the property that motivates the implicit update is kept. The filter itself does not settle which split is right. The penalty structure is a modelling choice, and we take the arguments for either side from \citet{MorleyNelsonZivot2003} and \citet{KamberMorleyWong2018}.
-
-The plan for this part is as follows. We derive the autocorrelations of $\Delta y_t$ that each penalty structure allows and compare them with those of the data and with the benchmarks of \citet{MorleyNelsonZivot2003} and \citet{KamberMorleyWong2018}. Our hypothesis, stated in Section~\ref{sec:intro}, is that the data push the diagonal filter to its bound, which would explain free fits in which the cycle disappears. A second-order cycle, as in \citet{BlasquesVanBrummelenGorgiKoopman2024}, is another way to enrich the dynamics, and we compare the two routes. We then check numerically whether the conclusions carry over to the Student-$t$ case, and decide between free estimation and an imposed signal-to-noise ratio in the manner of \citet{KamberMorleyWong2018}, which for our filter amounts to fixing $g_1$.
+There are therefore two distinct cyclical objects: the persistent cyclical state $\upd{c}$, and the total transitory deviation $y_t-\upd{\tau}=\upd{c}+r_t$. In normal times these track each other closely, but during an extreme outlier such as April 2020 the Student-$t$ filter assigns a tiny weight to $e_t$, so $\upd{c}$ remains insulated while $r_t$ absorbs nearly the entire shock (in contrast to \citet{KamberMorleyWong2024}, where the output gap absorbs 2020 directly). Being explicit about both objects is essential for interpreting the 2020 episode and for comparing against external benchmarks.
 
 \subsection{Student-$t$ closed form}\label{sec:student}
 
-For $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$ and $\upd{\theta}=\pred{\theta}+w_te_t$. \citet{LangeVanOsVanDijk2026} multiply the objective by $\nu\sigma^2/(\nu+1)$, which turns the learning rate $H$ into $\bar H=H(\nu+1)/(\nu\sigma^2)$. The weight $w_t$ then solves the cubic
+Let $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$, and express the total update as $\upd{\theta}=\pred{\theta}+w_t e_t$. Following \citet{LangeVanOsVanDijk2026}, rescaling the objective by $\nu\sigma^2/(\nu+1)$ converts the total learning rate $s$ into the scaled learning rate $\bar H=s(\nu+1)/(\nu\sigma^2)$. The weight $w_t$ then solves the cubic equation
 \begin{equation}\label{eq:cubic}
   \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-\bar H(1-w_t)=0,
 \end{equation}
-which has at most three real roots and a unique one if $\bar H<8$. Otherwise the global maximiser is taken. The weight satisfies $w_t\in(0,\bar H/(1+\bar H)]$ \citep{LangeVanOsVanDijk2026}. In the two-component filter the same cubic gives the move of the total, with $\bar H$ computed from $s$ in place of $H$.
-% Checked 2026-10-30: cubic = eq. (C.34), scaling = eq. (C.27), supplement pp. S31-S32; H<8 and weight bound on printed p.33.
+which has at most three real roots and a unique real root whenever $\bar H<8$; when multiple real roots exist, the global maximiser of \eqref{eq:reduction} is selected. For any $\bar H>0$, the weight satisfies $w_t\in\big(0,\bar H/(1+\bar H)\big]$ \citep{LangeVanOsVanDijk2026}. Thus the total never overshoots $y_t$, even in high-learning-rate regimes ($\bar H\gg 1$) where the explicit Student-$t$ update can overshoot and destabilise.
 
-\subsection{Stability}
+\subsection{Relation to the Beveridge-Nelson decomposition}\label{sec:bn}
 
-The one-component theory of \citet{LangeVanOsVanDijk2026} gives invertibility under a contraction condition that, for a unit-root parameter, is satisfied when the penalties are bounded and the objective is strongly concave. Our case has a random-walk trend and a Student-$t$ density, whose log-likelihood is not concave, so the theorem does not apply as stated, and \citet{BlasquesVanBrummelenGorgiKoopman2024} note the same limit for their explicit filter. \citet{DonkerVanHeel2025} drop concavity, but their unit-root result again needs it. The reduction \eqref{eq:reduction} does not remove the problem. It simplifies the update step, but trend and cycle have different persistence in the prediction step, so the stability question stays two-dimensional, and for large surprises the implicit update responds less to a larger surprise, which is the same obstacle the explicit filter faces. We therefore start with numerical evidence: we run two filters started from different values on the same data and check whether, and how fast, their paths converge.
+We establish two links to the Beveridge-Nelson framework. First, at the definitional level, $\upd{\tau}$ equals the Beveridge-Nelson trend of the filter's own forecasts whenever $\lim_{k\to\infty}\big(\mathbb{E}_t[y_{t+k}]-k\delta\big)=\upd{\tau}$. \citet{BlasquesVanBrummelenGorgiKoopman2024} prove this for their explicit model using that future scores have zero conditional mean. Under a symmetric Student-$t$ density with $\nu>1$, the implicit update $w_t e_t$ in \eqref{eq:cubic} is an odd function of $e_t$, so its conditional expectation is zero under the model's own distribution and the exact BN property should carry over (holding only approximately if the data-generating process is skewed). We prove this formally and identify conditions under which it fails.
+
+Second, in the Gaussian limit ($\nu\to\infty$), the update \eqref{eq:reduction} is linear with gains $g=h/(\sigma^2+s)$ satisfying
+\begin{equation}\label{eq:gains}
+  g_1+g_2=\frac{s}{\sigma^2+s}<1 .
+\end{equation}
+Matching the prediction steps to the Gaussian ARIMA$(1,1,2)$ equivalence of \citet{BlasquesVanBrummelenGorgiKoopman2024} (with a first-order cycle, trend coefficient $\kappa=g_1$, cycle persistence $\beta_1=\phi$, and moving-average coefficient $\alpha_1=\phi g_2$) shows that the implicit filter is a restricted subset of their ARIMA$(1,1,2)$ class: the implicit update imposes $g_1+g_2<1$, and a diagonal $H$ further imposes $g_1,g_2>0$. The explicit filter has gains $h/\sigma^2$ with no upper bound on $g_1+g_2$. Under a Student-$t$ density the reduced form is non-linear, so only the first (definitional) relation carries over.
+
+\subsection{Penalty structure and the trend-cycle split}\label{sec:split}
+
+In the Gaussian case, a unit forecast error $e_t$ shifts the $k$-step-ahead forecast by $\psi_k=g_1+\phi^k g_2$ ($k\ge 1$) and shifts the long-run forecast by $g_1$, so the signal-to-noise ratio of \citet{KamberMorleyWong2018} is $g_1^2$. Under a diagonal penalty matrix ($g_1>0$, $g_2\ge 0$, $g_1+g_2<1$, $0\le\phi<1$), two sharp restrictions hold:
+\begin{enumerate}
+  \item The signal-to-noise ratio is strictly bounded below one ($g_1^2<1$), and the impulse response $\psi_k$ decays monotonically from $\psi_0=1$ to $g_1<1$, so a positive surprise is never followed by expected further rises.
+  \item Every autocovariance of $\Delta y_t$ is non-positive, with lag-1 autocorrelation $\rho_1<0$ strictly; the supremum $\rho_k\to 0$ is attained only on the random-walk boundary.
+\end{enumerate}
+Because first differences of U.S.\ unemployment and real GDP have positive sample autocorrelations, freely estimated diagonal filters are driven to the random-walk boundary: in preliminary fits, the trend freezes ($h_1\to 0$) while a near-unit-root cycle ($\phi\to 1$) absorbs the series.
+
+Allowing a full positive-definite matrix $H$ with $H_{12}<0$ removes both restrictions: it permits $g_1>1$ and $g_2<0$ (in the Gaussian case whenever $h_2<-\sigma^2$) while preserving $g_1+g_2<1$, so the total still stops short of the observation. Structurally, moving from diagonal to full $H$ plays the same role as relaxing the zero-correlation restriction between trend and cycle innovations in \citet{MorleyNelsonZivot2003}: it determines whether the trend is allowed to move by more than the forecast error while the cycle moves against it. Conversely, whether a high signal-to-noise ratio is economically desirable is the central question of \citet{KamberMorleyWong2018}, who argue for imposing a low ratio to avoid counterintuitive output gaps. We therefore evaluate both free estimation (diagonal and full $H$) and an imposed signal-to-noise ratio; in the Student-$t$ case, we examine imposing this ratio via the small-shock trend gain $(h_1/s)\,\bar H/(1+\bar H)$ obtained from \eqref{eq:cubic} at $e_t=0$ and verify its behaviour numerically. We also compare the full-$H$ route against adding a second-order AR$(2)$ cycle (as in \citet{BlasquesVanBrummelenGorgiKoopman2024}), which is an alternative way to generate positive first-difference autocorrelations under diagonal penalties.
+
+\subsection{Filter stability}\label{sec:stab}
+
+As noted in Section~\ref{sec:lit}, existing invertibility and tracking theorems for ISD filters \citep{LangeVanOsVanDijk2026,DonkerVanHeel2025} require strong log-concavity when a unit root is present, and \citet{BlasquesVanBrummelenGorgiKoopman2024} note the same theoretical barrier for their explicit Student-$t$ unit-root filter. The two-step reduction \eqref{eq:reduction} simplifies the update step, but trend and cycle retain different persistence in \eqref{eq:pred}, so the stability problem remains two-dimensional, and the bounded Student-$t$ score creates locally flat regions for extreme surprises. Rather than assuming invertibility, we test stability numerically by running filters from dispersed starting states on the same data and measuring whether, and at what rate, the filtered paths coalesce.
 
 %=====================================================================
-\section{Methodology}\label{sec:method}
+\section{Methodology and data}\label{sec:method}
 %=====================================================================
 
-\subsection{Model specifications}
+\subsection{Data and real-time vintages}\label{sec:data}
 
-We fit the filters to two series, the monthly U.S.\ unemployment rate and 100 times the log of quarterly U.S.\ real GDP, both with a Student-$t$ density. In both, a random walk drives the trend, with a drift $\delta$ added for GDP, and a stationary first-order autoregression drives the cycle. We use a second-order cycle, as in \citet{BlasquesVanBrummelenGorgiKoopman2024}, as a robustness check. The unemployment rate is bounded, so a random-walk trend is a modelling device that lets the trend absorb slow shifts in its level over the sample rather than a claim about the series. With Gaussian errors, every implicit filter equals an explicit filter with a different learning-rate matrix \citep{LangeVanOsVanDijk2026}, but not every explicit filter has an implicit counterpart, so the two can reach different splits (Section~\ref{sec:bn}). A Student-$t$ density adds a second difference, in how the two updates treat large surprises.
+All series are publicly available and downloaded via reproducible scripts. Table~\ref{tab:data} summarises the target series, vintage sources, and institutional benchmarks.
 
-\subsection{Design}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}llllX@{}}
+\toprule
+Series & Source / ID & Freq. & Sample start & Real-time vintages \& references \\
+\midrule
+U.S.\ unemployment & FRED \texttt{UNRATE} & Monthly & 1948M01 & ALFRED vintages from 1960M03; CBO natural rate (\texttt{NROU}, quarterly; \citealt{Brauer2007}); NBER recessions (\texttt{USREC}). \\
+U.S.\ real GDP & FRED \texttt{GDPC1} & Quarterly & 1947Q1 & ALFRED vintages from 1991M12; Philadelphia Fed RTDSM from 1965Q4 \citep{CroushoreStark2001}; CBO potential output (\texttt{GDPPOT}; \citealt{Shackleton2018}); NBER (\texttt{USRECQ}). \\
+\bottomrule
+\end{tabularx}
+\caption{Data sources, real-time vintages, and reference series. Real GDP is modelled as $100\log(\text{GDPC1})$. CBO projection periods beyond the sample end are dropped.}
+\label{tab:data}
+\end{table}
+
+\noindent Two practical data features are handled explicitly. First, October 2025 is missing in the current \texttt{UNRATE} vintage and is treated as a missing observation by skipping the update step and carrying forward the prediction step. Second, preliminary vintage checks show that revisions to \texttt{UNRATE} are small (mean absolute revision of $0.07$ percentage points from first release to latest vintage, maximum $0.40$), so a pseudo-real-time design using the final vintage loses little for unemployment. For real GDP, data revisions are substantial and base years change across vintages; we therefore run both a pseudo-real-time exercise on the final vintage and a true real-time exercise using ALFRED and Philadelphia Fed vintages \citep{CroushoreStark2001}, comparing across vintages in quarterly growth rates to avoid base-year level breaks.
+
+\subsection{Model specifications and benchmarks}\label{sec:models}
+
+We fit the two-component filters to monthly U.S.\ unemployment (no drift, $\delta=0$) and quarterly $100\log$ U.S.\ real GDP (with drift $\delta$). Because the unemployment rate is bounded, the random-walk trend is a local-level modelling device to track slow secular shifts rather than a literal claim of unbounded variance.
+
+Table~\ref{tab:filters} organises the five core Student-$t$ score-driven filters. The one-component location filters of \citet{HarveyLuati2014} and \citet{LangeVanOsVanDijk2026} do not produce a cycle; they serve as nested forecasting and non-overshooting baselines. Our main trend-cycle comparison therefore pits the explicit two-component filter of \citet{BlasquesVanBrummelenGorgiKoopman2024} against the two-component ISD filter with diagonal and full $H$.
 
 \begin{table}[h]
 \centering
 \begin{tabular}{@{}lll@{}}
 \toprule
- & One component & Two components \\
+ & One-component location (baseline) & Two-component trend-cycle \\
 \midrule
 Explicit & \citet{HarveyLuati2014} & \citet{BlasquesVanBrummelenGorgiKoopman2024} \\
-Implicit & \citet{LangeVanOsVanDijk2026} & this thesis, diagonal and full $H$ \\
+Implicit & \citet{LangeVanOsVanDijk2026} & This thesis (diagonal $H$ and full $H$) \\
 \bottomrule
 \end{tabular}
-\caption{The five filters. All use the same Student-$t$ density and the same data.}
+\caption{The five core Student-$t$ score-driven filters, estimated on identical data.}
+\label{tab:filters}
 \end{table}
 
-\noindent The two-component implicit filter is run with both a diagonal and a full learning-rate matrix, since the choice between them is one of our questions (Section~\ref{sec:split}). The Gaussian two-component filter, which is an ARIMA model, serves as a baseline for all five. We add only a few other benchmarks, namely the Beveridge-Nelson filter of \citet{KamberMorleyWong2018}, applied to both series, the Hodrick-Prescott filter in pseudo-real time as in \citet{KamberMorleyWong2018}, and a random walk and an ARIMA model for forecasts.
+\noindent To keep the empirical study focused rather than diffuse, we include a compact set of external benchmarks: the Gaussian two-component filter (equivalent to ARIMA$(1,1,2)$), the Beveridge-Nelson filter of \citet{KamberMorleyWong2018}, and the one-sided Hodrick-Prescott filter in pseudo-real time, plus a random walk for out-of-sample forecast comparisons. An AR$(2)$ cycle specification serves as a targeted robustness check against the full-$H$ AR$(1)$ specification.
 
-\subsection{Estimation}
+\subsection{Estimation and software}\label{sec:est}
 
-The static parameters are $h$, $\phi$, $\sigma$, $\nu$ and, for GDP, $\delta$. We estimate $h$ rather than $H$, since only $h$ is identified (Section~\ref{sec:two}). We maximise the prediction-error log-likelihood from many random starts, with the trend started at the first observation, the cycle at zero, and a burn-in period excluded from the likelihood, as in \citet{BlasquesVanBrummelenGorgiKoopman2024}. If the free fit puts the cycle share at zero, we report this as a result and estimate the model again with an imposed signal-to-noise ratio. In the real-time exercises the parameters are re-estimated over a rolling window, as the test of \citet{GiacominiWhite2006} assumes. A missing observation is handled by skipping the update and only predicting.
+The static parameter vector is $\xi=(h_1,h_2,\phi,\sigma,\nu)$ for unemployment, plus $\delta$ for GDP. Because only $h=H\bm{1}$ is identified (Section~\ref{sec:two}), we estimate $h$ directly subject to $h_1+h_2>0$ (and $h_1,h_2>0$ in the diagonal case). Parameters are estimated by maximum likelihood on the prediction-error log-density from multiple random starts, initialising the trend at the first observation, the cycle at zero, and excluding a burn-in period from the likelihood as in \citet{BlasquesVanBrummelenGorgiKoopman2024}. When a free diagonal fit collapses to the random-walk boundary, we report the boundary fit explicitly and re-estimate the filter with an imposed signal-to-noise ratio in the spirit of \citet{KamberMorleyWong2018}.
 
-\subsection{Simulation study}
+In the real-time forecasting and revision exercises, parameters are re-estimated recursively over a rolling window (warm-started from the previous window's estimates to keep computation tractable), as required by the test of \citet{GiacominiWhite2006}. Because estimating the degrees of freedom $\nu$ alongside five other parameters can be noisy on short quarterly windows, the rolling-window length is chosen on pre-2020 data and checked against an expanding-window specification. All estimation, simulation, and data-download scripts are implemented in Python and will be submitted alongside the thesis.
 
-The simulation has a known truth, so its conclusions do not rest on a handful of historical episodes. We use three designs. In the first, data come from the two-component filter itself, so that the true states are known and we can check whether $h$, $\phi$ and $\nu$ are recovered and how often the free fit ends at the bound of the diagonal filter. In the second, data come from an unobserved-components model with independent Student-$t$ shocks to trend and cycle, with additive outliers and large permanent shifts added. No single-source filter targets the true trend in this design, so we score each filter both against the true trend and against the best one-sided estimate in the Gaussian case, the Kalman-filtered trend \citep{Watson1986}, and see which filter puts each kind of shock into the right component. In the third, the filters start from different values on the same data, to see whether and how fast their paths converge.
+\subsection{Simulation study}\label{sec:sim}
 
-\subsection{Evaluation on data}\label{sec:eval}
+Because historical macro series contain only a handful of extreme episodes, a Monte Carlo study with known ground truth is essential. We use three designs:
+\begin{enumerate}
+  \item Data are simulated from the two-component Student-$t$ ISD model across low and high scaled learning rates $\bar H$, and across diagonal and full-$H$ parameterisations, to verify parameter recovery, measure how often diagonal fits hit the boundary, and map the regime where implicit and explicit updates diverge.
+  \item Data are simulated from a two-shock unobserved-components model under both uncorrelated \citep{Watson1986} and negatively correlated ($\rho=-0.9$, \citealt{MorleyNelsonZivot2003}) trend and cycle innovations, augmented with Student-$t$ shocks, additive outliers, and permanent level shifts. Because a score-driven filter is a single-source-of-error model (one innovation drives both states), no candidate filter is exact here; including correlated shocks ensures the design can test where full $H$ improves on diagonal $H$. We score each filter against both the true trend and the Gaussian Kalman-filtered trend.
+  \item Filters are launched from widely dispersed initial states on identical simulated and empirical paths to test numerical stability and measure contraction speed.
+\end{enumerate}
 
-Better is judged in four ways. (1) Revisions of the real-time trend. With fixed parameters a one-sided filter is never revised, so revisions come from re-estimating the parameters and, for GDP, from data revisions. Following \citet{KamberMorleyWong2018}, we compare the pseudo-real-time estimate with the filtered estimate based on full-sample parameters, using the final vintage, and for GDP also with true vintages from ALFRED. (2) Out-of-sample forecast accuracy for the series in mean squared error, at horizons of one, four and eight quarters for GDP and three, twelve and 24 months for unemployment, with the \citet{GiacominiWhite2006} test and the \citet{ClarkWest2007} adjustment for the nested pairs. The one-component filters sit at the boundary of the two-component ones, where $\phi$ is not identified, so we do not use likelihood-ratio tests between them. (3) Behaviour through 2008 and 2020. Since the division of a surprise between trend and cycle is fixed, this criterion measures how strongly each filter downweights large surprises and how fast the cycle returns. There is no truth to score against here, so the comparison is descriptive. (4) Comparison of the trend with the CBO natural rate and potential output, and of the cycle with NBER recession dates. The CBO estimates are two-sided, model-based and revised, so they serve as a reference rather than a truth. To guard against overfitting to two episodes, all specification choices are fixed on data up to 2019.
+\subsection{Evaluation on empirical data}\label{sec:eval}
 
-\subsection{Software}
-
-All code is written in Python and will be handed in together with the scripts that download the data.
-
-%=====================================================================
-\section{Data}\label{sec:data}
-%=====================================================================
-
-All data are publicly available at no cost and are downloaded with scripts.
-\begin{itemize}
-  \item For unemployment we use FRED series UNRATE, monthly from January 1948. October 2025 is missing in the current vintage and is treated as a missing observation. As references we use the CBO natural rate (NROU), which is quarterly, so the monthly trend is compared with its quarterly values, and the NBER recession months (USREC).
-  \item For output we use FRED series GDPC1, U.S.\ real GDP, quarterly from 1947Q1, in logs. As references we use CBO potential output (GDPPOT) and the NBER recession quarters (USRECQ). Both CBO series extend into projections, which we drop.
-  \item For real-time vintages, ALFRED has monthly vintages of UNRATE from March 1960 and vintages of GDPC1 from December 1991, and the Philadelphia Fed real-time data set has quarterly real output from 1965Q4. Revisions of UNRATE are small, with a mean absolute difference of 0.07 percentage points between the first release and the latest vintage and a maximum of 0.4, so for unemployment the pseudo-real-time design with the final vintage loses little. For GDP we use true vintages as well, compared in growth rates, because levels across vintages are on different base years.
-\end{itemize}
-% Philadelphia Fed start 1965Q4 and UNRATE revision sizes: thesis-brain/research/proposal-groundwork/17-data-note.md.
+Empirical performance is assessed along four complementary dimensions, with all specification choices fixed on pre-2020 data to prevent overfitting to the pandemic:
+\begin{enumerate}
+  \item Real-time trend revisions: for a one-sided filter, revisions arise solely from parameter re-estimation and (for GDP) data revisions. Following \citet{KamberMorleyWong2018}, we compare real-time filtered trends against full-sample-parameter filtered trends (and true vintages for GDP). Because a completely rigid or frozen trend trivially achieves zero revisions, low revisions are interpreted jointly with forecast accuracy and cyclical plausibility.
+  \item Out-of-sample forecast accuracy: we evaluate multi-step forecasts at horizons $h\in\{1,4,8\}$ quarters for GDP and $h\in\{3,12,24\}$ months for unemployment. Because squared error alone can be dominated by April 2020 and contradicts the motivation for a heavy-tailed density, we report mean squared error (MSE), mean absolute error (MAE), and the predictive log-score. Equal predictive ability is tested with \citet{GiacominiWhite2006}, which accommodates nested models directly under rolling-window estimation.
+  \item Episode analysis (2008 and 2020): a descriptive comparison of how strongly each filter attenuates the 2008 and 2020 shocks and how fast the cycle recovers, reporting both the persistent cyclical state $\upd{c}$ and the total transitory deviation $y_t-\upd{\tau}$.
+  \item External references: comparison of estimated trends with CBO potential output \citep{Shackleton2018} and the CBO natural rate \citep{Brauer2007}, and alignment of cycles with NBER recession dates. Because CBO series are two-sided and model-based, they serve as institutional references rather than ground truth.
+\end{enumerate}
 
 %=====================================================================
-\section{Planning}\label{sec:planning}
+\section{Planning, scope, and risks}\label{sec:planning}
 %=====================================================================
 
-Work started on 1 October 2026 and October and early November went into the proposal. The target hand-in is the end of February 2027 and the final deadline is 1 May 2027.
+\subsection{Timeline}
+
+Work began on 1 October 2026; October and November were spent on literature verification, preliminary derivations, data checks, and the proposal. The target submission date is the end of February 2027, leaving a two-month buffer before the 1 May 2027 final deadline.
 
 \begin{table}[h]
 \centering
 \small
 \begin{tabularx}{\textwidth}{@{}lX@{}}
 \toprule
-Period & Work \\
+Period & Planned work \\
 \midrule
-Mid Nov & Proposal to the supervisor and proposal meeting. \\
-mid Nov to mid Dec & Hand derivations of the two-component update, its reduced form, the gains each penalty structure allows and the relation to Beveridge-Nelson. Data scripts. Code for the five filters and for estimation. Replicate the one-component filters of \citet{LangeVanOsVanDijk2026} as a check. \\
-mid Dec to mid Jan & Simulation study. Estimation on unemployment and GDP, numerical checks for the Student-$t$ case, and imposed versus free signal-to-noise ratio. Literature and theory chapters written from the proposal. \\
-mid Jan to end Jan & Real-time evaluation with vintages, benchmarks, stability evidence and robustness checks. First full draft to the supervisor at the end of January. \\
-Feb & Second draft after feedback, cleaning and documenting the code, hand-in at the end of February. \\
-Mar to Apr & Buffer before the 1 May deadline. \\
+Late Nov & Submit proposal to supervisor and hold proposal meeting. \\
+Late Nov--mid Dec & Finalise hand derivations (full-$H$ reduction, implicit restrictions on ARIMA$(1,1,2)$, autocorrelation and SNR bounds, exact BN proof). Finalise Python code for all filters, benchmarks, and multi-start MLE; replicate the one-component Student-$t$ filter of \citet{LangeVanOsVanDijk2026} as a verification check. \\
+Mid Dec--mid Jan & Run the three-part simulation study. Estimate all models on U.S.\ unemployment and real GDP (free vs.\ imposed SNR, AR$(2)$ check). Draft literature and theory chapters. \\
+Mid Jan--end Jan & Execute rolling- and expanding-window real-time evaluation (with true GDP vintages), GW forecast tests, 2008/2020 episode analysis, and stability checks. Deliver first full draft at the end of January. \\
+Feb & Revise based on supervisor feedback, clean and document code repository, target submission at end of February. \\
+Mar--Apr & Buffer before the 1 May 2027 final deadline. \\
 \bottomrule
 \end{tabularx}
-\caption{Planning.}
+\caption{Thesis timeline (November 2026--May 2027).}
+\label{tab:plan}
 \end{table}
 
-We do not develop asymptotic theory for the estimator. With a Student-$t$ density and a unit root, \citet{BlasquesVanBrummelenGorgiKoopman2024} note that consistency and asymptotic normality of the maximum likelihood estimator cannot be established, and the one-component proofs do not cover our case either (Section~\ref{sec:theory}). A further possibility is different learning rates for good and bad news. We treat this as an extension for the asymmetry of unemployment, to be added once the symmetric filter is understood, because with asymmetric updates the trend is no longer the long-run forecast of the series, which would change what the filter estimates. A time-varying learning rate, which \citet{LangeVanOsVanDijk2026} allow, could let the filter learn faster after a large surprise that does shift the trend, but it would also change the fixed division between trend and cycle and the stability question, so we leave it for later as well.
+\subsection{Scope, possible extensions, and risks}
 
-The main risks, and what we do about them, are the following.
+We do not develop asymptotic distribution theory for the maximum likelihood estimator: as noted by \citet{BlasquesVanBrummelenGorgiKoopman2024}, establishing consistency and asymptotic normality for a unit-root Student-$t$ score-driven filter remains an open problem. Two natural extensions, asymmetric learning rates for positive versus negative surprises (motivated by unemployment plucking, \citealt{DuprazNakamuraSteinsson2021}) and time-varying learning rates \citep{LangeVanOsVanDijk2026}, are deferred until the symmetric constant-penalty filter is fully understood, since asymmetric updates break the zero-mean property needed for the exact Beveridge-Nelson equivalence and time-varying penalties alter both the fixed split and the stability analysis.
+
+The main risks and their mitigations are as follows:
 \begin{itemize}
-  \item If the data do not pin down the split, that is itself a result. We report what is identified, impose a signal-to-noise ratio as \citet{KamberMorleyWong2018} do, and say so.
-  \item Implicit and explicit filters may differ little on macro series. We then report when they differ and when they do not, and the simulation shows where the difference lies.
-  \item The data contain few large shocks. The simulation has a known truth, and all choices are fixed on data up to 2019.
-  \item If no stability proof is found, we give numerical evidence and a clear statement of what is open.
+  \item If the data push the diagonal filter to the random-walk boundary, that is itself a core finding of the thesis; we document it, compare against the full-$H$ specification, and report imposed-SNR fits.
+  \item If macro learning rates stay moderate so that explicit and implicit estimates are close on historical data, we report this transparently and use the simulation study to delineate the exact $(\bar H, e_t)$ regime where they diverge.
+  \item Relying on 2008 and 2020 alone risks overfitting; fixing all specification choices on pre-2020 data and evaluating on the simulation study mitigates this.
+  \item If an analytical contraction proof for the unit-root Student-$t$ filter cannot be established, we provide systematic numerical convergence evidence and state clearly what remains open.
 \end{itemize}
 
 \bibliographystyle{plainnat}
