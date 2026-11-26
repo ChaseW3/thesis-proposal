@@ -257,13 +257,7 @@ Mar--Apr & Buffer before the 1 May 2027 final deadline. \\
 
 We do not develop asymptotic distribution theory for the maximum likelihood estimator: as noted by \citet{BlasquesVanBrummelenGorgiKoopman2024}, establishing consistency and asymptotic normality for a unit-root Student-$t$ score-driven filter remains an open problem. Two natural extensions, asymmetric learning rates for positive versus negative surprises (motivated by unemployment plucking, \citealt{DuprazNakamuraSteinsson2021}) and time-varying learning rates \citep{LangeVanOsVanDijk2026}, are deferred until the symmetric constant-penalty filter is fully understood, since asymmetric updates break the zero-mean property needed for the exact Beveridge-Nelson equivalence and time-varying penalties alter both the fixed split and the stability analysis.
 
-The main risks and their mitigations are as follows:
-\begin{itemize}
-  \item If the data push the diagonal filter to the random-walk boundary, that is itself a core finding of the thesis; we document it, compare against the full-$H$ specification, and report fits with an imposed signal-to-noise ratio.
-  \item If macro learning rates stay moderate so that explicit and implicit estimates are close on historical data, we report this transparently and use the simulation study to delineate the exact $(\bar H, e_t)$ regime where they diverge.
-  \item Relying on 2008 and 2020 alone risks overfitting; fixing all specification choices on pre-2020 data and evaluating on the simulation study mitigates this.
-  \item If an analytical contraction proof for the unit-root Student-$t$ filter cannot be established, we provide systematic numerical convergence evidence and state clearly what remains open.
-\end{itemize}
+We see four main risks. First, the data may push the diagonal filter to the random-walk boundary. That would itself be a core finding of the thesis: we document it, compare it with the full-$H$ specification, and report fits with an imposed signal-to-noise ratio. Second, estimated learning rates may stay moderate on macro data, so that the explicit and implicit estimates are close. We then report this openly and use the simulation to show the region of $(\bar H, e_t)$ in which the two updates diverge. Third, with only 2008 and 2020 as large episodes the evaluation could overfit to them; we fix all specification choices on data up to 2019 and rely on the simulation, where the truth is known. Fourth, an analytical contraction proof for the unit-root Student-$t$ filter may not be within reach. We then provide systematic numerical evidence on convergence and state clearly what remains open.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
