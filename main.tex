@@ -97,7 +97,7 @@ The one-component ISD filter below follows \citet{LangeVanOsVanDijk2026}, and th
 
 \subsection{The one-component ISD filter}\label{sec:one}
 
-Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t$ is the time-varying location parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. Denote by $\pred{\theta}$ the prediction of $\theta_t$ made at $t-1$ and by $\upd{\theta}$ the updated value after observing $y_t$. Given a penalty $P>0$, the ISD update of \citet{LangeVanOsVanDijk2026} solves
+Let $y_t$ have conditional density $p(y_t\mid\theta_t,\psi)$, where $\theta_t\in\mathbb{R}$ is the time-varying location parameter and $\psi$ collects static shape parameters, and write $\nabla(y_t\mid\theta)=\partial\log p(y_t\mid\theta,\psi)/\partial\theta$ for the score. Denote by $\pred{\theta}$ the prediction of $\theta_t$ made at $t-1$ and by $\upd{\theta}$ the updated value after observing $y_t$. Given a penalty $P>0$, the ISD update of \citet{LangeVanOsVanDijk2026} solves
 \begin{equation}\label{eq:isd}
   \upd{\theta}=\arg\max_{\theta}\Big\{\log p(y_t\mid\theta,\psi)-\tfrac12P(\theta-\pred{\theta})^2\Big\},
 \end{equation}
@@ -142,7 +142,7 @@ Let $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$,
 \begin{equation}\label{eq:cubic}
   \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-\bar H(1-w_t)=0,
 \end{equation}
-which has at most three real roots and a unique real root whenever $\bar H<8$; when multiple real roots exist, the global maximiser of \eqref{eq:reduction} is selected. For any $\bar H>0$, the weight satisfies $w_t\in\big(0,\bar H/(1+\bar H)\big]$ \citep{LangeVanOsVanDijk2026}. Thus the total never overshoots $y_t$, even in high-learning-rate regimes ($\bar H\gg 1$) where the explicit Student-$t$ update can overshoot and destabilise.
+which has at most three real roots and a unique real root whenever $\bar H<8$; when multiple real roots exist, the global maximiser of \eqref{eq:reduction} is selected. Without uniqueness, the global maximiser can switch between roots as the surprise grows, so the update jumps. For any $\bar H>0$, the weight satisfies $w_t\in\big(0,\bar H/(1+\bar H)\big]$ \citep{LangeVanOsVanDijk2026}. Thus the total never overshoots $y_t$, even in high-learning-rate regimes ($\bar H\gg 1$) where the explicit Student-$t$ update can overshoot and destabilise.
 
 \subsection{Relation to the Beveridge-Nelson decomposition}\label{sec:bn}
 
