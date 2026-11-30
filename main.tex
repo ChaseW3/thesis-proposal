@@ -134,7 +134,7 @@ Because the update leaves part of each surprise $e_t=y_t-\pred{\theta}$ unabsorb
 \begin{equation}\label{eq:cycle-decomp}
   y_t = \upd{\tau} + \upd{c} + r_t,\qquad r_t := y_t - \upd{\theta}.
 \end{equation}
-There are therefore two distinct cyclical objects, the persistent cyclical state $\upd{c}$ and the total transitory deviation $y_t-\upd{\tau}=\upd{c}+r_t$. For small surprises the two are close. For an extreme surprise such as April 2020 they can differ by almost the whole shock. If the estimated learning rate is moderate, the Student-$t$ update gives $e_t$ a small weight, so $\upd{c}$ barely moves and $r_t$ absorbs most of the shock, whereas with a learning rate near its upper bound the weight is close to one and the shock enters the states. Which case applies is an empirical question. The distinction matters for comparisons, because the output gap of \citet{KamberMorleyWong2024} absorbs 2020 directly, so we report both objects.
+There are therefore two distinct cyclical objects, the persistent cyclical state $\upd{c}$ and the total transitory deviation $y_t-\upd{\tau}=\upd{c}+r_t$. For small surprises the two are close. For an extreme surprise such as April 2020 they can differ by almost the whole shock. How much of the shock enters the states depends on the weight the Student-$t$ update gives it (Section~\ref{sec:student}), so which case applies is an empirical question. The distinction matters for comparisons, because the output gap of \citet{KamberMorleyWong2024} absorbs 2020 directly, so we report both objects.
 
 \subsection{Student-$t$ closed form}\label{sec:student}
 
