@@ -138,11 +138,13 @@ There are therefore two distinct cyclical objects, the persistent cyclical state
 
 \subsection{Student-$t$ closed form}\label{sec:student}
 
-Let $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$, write $e_t=y_t-\pred{\theta}$, and express the total update as $\upd{\theta}=\pred{\theta}+w_t e_t$. Following \citet{LangeVanOsVanDijk2026}, rescaling the objective by $\nu\sigma^2/(\nu+1)$ converts the total learning rate $s$ into the scaled learning rate $\bar H=s(\nu+1)/(\nu\sigma^2)$. The weight $w_t$ then solves the cubic equation
+Let $y_t\mid\theta_t\sim t_\nu(\theta_t,\sigma)$ and write the update of the total as $\upd{\theta}=\pred{\theta}+w_te_t$, where the weight $w_t$ is the share of the surprise that the filter absorbs. Substituting this into the first-order condition, the learning rate enters only through the scaled learning rate $\bar H=s(\nu+1)/(\nu\sigma^2)$, and $w_t$ solves the cubic
 \begin{equation}\label{eq:cubic}
-  \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-\bar H(1-w_t)=0,
+  \frac{e_t^2}{\nu\sigma^2}(1-w_t)^2w_t+w_t-\bar H(1-w_t)=0
 \end{equation}
-which has at most three real roots and a unique real root whenever $\bar H<8$; when multiple real roots exist, the global maximiser of \eqref{eq:reduction} is selected. Without uniqueness, the global maximiser can switch between roots as the surprise grows, so the update jumps. For any $\bar H>0$, the weight satisfies $w_t\in\big(0,\bar H/(1+\bar H)\big]$ \citep{LangeVanOsVanDijk2026}. Thus the total never overshoots $y_t$, even in high-learning-rate regimes ($\bar H\gg 1$) where the explicit Student-$t$ update can overshoot and destabilise.
+\citep{LangeVanOsVanDijk2026}. The weight lies in $\big(0,\bar H/(1+\bar H)\big]$. It is largest for small surprises and falls towards zero as the surprise grows, which is how the update downweights extreme observations. Because $w_t<1$, the total never moves past $y_t$, whereas the explicit Student-$t$ update moves past $y_t$ after small surprises whenever $\bar H>1$.
+
+The cubic has a single real root when $\bar H<8$. For larger $\bar H$ it can have three, and, as in \citet{LangeVanOsVanDijk2026}, we select the one that maximises \eqref{eq:reduction}. The selected root can then switch as the surprise grows, so a slightly larger surprise can be absorbed far less. In preliminary estimates for unemployment $\bar H$ is far above 8, and April 2020 lies close to such a switch, so we report which root the filter selects there and re-estimate with $\bar H\le 8$ as a robustness check.
 
 \subsection{Relation to the Beveridge-Nelson decomposition}\label{sec:bn}
 
